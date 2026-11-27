@@ -1,128 +1,260 @@
 
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
 
-    function isAdmin() {
-      return request.auth != null &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiramGo Comics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101a;color:white;font-family:Arial}
+header{background:#21152f;padding:18px;display:flex;justify-content:space-between;align-items:center}
+h1{color:#ffb347;margin:0}
+button{background:#ffb347;color:#17101d;border:0;padding:11px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
+input{padding:12px;width:100%;margin:8px 0;border-radius:6px;border:1px solid #777}
+main{padding:20px;max-width:950px;margin:auto}
+section{background:#201b2b;padding:18px;border-radius:12px;margin:15px 0}
+.hidden{display:none}
+.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
+.comic{background:#30253e;padding:15px;border-radius:10px}
+.comic img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+small{color:#ffb347}
+</style>
+</head>
+<body>
 
-    match /admins/{uid} {
-      allow read: if request.auth != null &&
-        request.auth.uid == uid;
-      allow write: if false;
-    }
+<header>
+<h1>📚 SiramGo</h1>
+<button onclick="show('login')">Login</button>
+</header>
 
-    match /users/{uid} {
-      allow read: if request.auth != null &&
-        (request.auth.uid == uid || isAdmin());
-      allow create: if request.auth != null &&
-        request.auth.uid == uid;
-      allow update, delete: if isAdmin();
-    }
+<main>
+<h2>Discover Amazing Comics</h2>
+<p>Read stories. Discover adventures. Enjoy SiramGo.</p>
 
-    match /comics/{comicId} {
-      allow read: if true;
-      allow write: if isAdmin();
+<section id="register">
+<h2>Create Account</h2>
+<input id="regEmail" type="email" placeholder="Your email">
+<input id="regPass" type="password" placeholder="Create password">
+<button onclick="register()">Sign Up</button>
+</section>
 
-      match /episodes/{episodeId} {
-        allow read: if resource.data.isFree == true ||
-          isAdmin() ||
-          (request.auth != null &&
-          exists(/databases/$(database)/documents/users/$(request.auth.uid)/purchases/$(comicId + "_" + episodeId)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)/purchases/$(comicId + "_" + episodeId)).data.status == "approved");
-        allow write: if isAdmin();
-      }
-    }
+<section id="login" class="hidden">
+<h2>Login</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</section>
 
-    match /users/{uid}/purchases/{purchaseId} {
-      allow read: if request.auth != null &&
-        (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
-    }
+<section id="account" class="hidden">
+<h2>My Account</h2>
+<p id="welcome"></p>
+<button onclick="logout()">Logout</button>
+</section>
 
-    match /paymentRequests/{paymentId} {
-      allow create: if request.auth != null &&
-        request.resource.data.userId == request.auth.uid &&
-        request.resource.data.status == "pending" &&
-        request.resource.data.amount == 500;
-      allow read: if request.auth != null &&
-        (resource.data.userId == request.auth.uid || isAdmin());
-      allow update, delete: if isAdmin();
-    }
-  }
-}
+<section>
+<h2>Our Comics</h2>
+<div class="comics" id="comicList">
+<p>Loading comics...</p>
+</div>
+</section>
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+<section id="admin" class="hidden">
+<h2>👑 Admin Dashboard</h2>
+<h3>Add a comic</h3>
+<input id="comicTitle" placeholder="Comic title">
+<input id="comicImage" placeholder="Comic cover image URL">
+<button onclick="addComic()">Publish Comic</button>
+<h3>Manage Episodes</h3>
+<input id="episodeComic" placeholder="Comic ID">
+<input id="episodeTitle" placeholder="Episode title">
+<input id="episodeImage" placeholder="Episode image URL">
+<select id="episodeType">
+<option value="true">Free</option>
+<option value="false">Premium - 500 TZS</option>
+</select>
+<button onclick="addEpisode()">Add Episode</button>
+<div id="adminContent"></div>
+</section>
+
+<section id="payment" class="hidden">
+<h2>Premium Episode</h2>
+<p>Price: 500 TZS</p>
+<p>Pay through M-Pesa using the account details provided by the owner.</p>
+<input id="transaction" placeholder="M-Pesa transaction reference">
+<button onclick="submitPayment()">Submit Payment</button>
+</section>
+
+</main>
+
+<script type="module">
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-  getFirestore,
-  doc,
-  getDoc,
-  setDoc
+ getFirestore,collection,addDoc,getDocs,doc,
+ getDoc,serverTimestamp,query,where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// Replace these values with your Firebase project configuration
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+// PUT YOUR FIREBASE CONFIGURATION HERE
+const config={
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ storageBucket:"YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
 };
 
-const app = initializeApp(firebaseConfig);
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+let selectedComic="";
+let selectedEpisode="";
 
-// Register a reader
-export async function registerUser(email, password) {
-  const result = await createUserWithEmailAndPassword(
-    auth, email, password
-  );
+window.show=(id)=>{
+ document.getElementById(id).classList.remove("hidden");
+};
 
-  await setDoc(doc(db, "users", result.user.uid), {
-    email: email,
-    createdAt: new Date().toISOString()
-  });
-
-  return result.user;
+async function isAdmin(){
+ if(!auth.currentUser)return false;
+ const a=await getDoc(doc(db,"admins",auth.currentUser.uid));
+ return a.exists();
 }
 
-// Login
-export async function loginUser(email, password) {
-  const result = await signInWithEmailAndPassword(
-    auth, email, password
-  );
+window.register=async()=>{
+ try{
+ await createUserWithEmailAndPassword(
+ auth,regEmail.value,regPass.value
+ );
+ alert("Account created successfully!");
+ }catch(e){alert(e.message)}
+};
 
-  return result.user;
+window.login=async()=>{
+ try{
+ await signInWithEmailAndPassword(auth,email.value,password.value);
+ alert("Welcome to SiramGo!");
+ }catch(e){alert(e.message)}
+};
+
+window.logout=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ document.getElementById("account").classList.toggle("hidden",!user);
+ document.getElementById("login").classList.toggle("hidden",!!user);
+ document.getElementById("register").classList.toggle("hidden",!!user);
+
+ if(user){
+ welcome.textContent="Logged in as "+user.email;
+ const adminUser=await isAdmin();
+ document.getElementById("admin").classList.toggle("hidden",!adminUser);
+ }
+});
+
+async function loadComics(){
+ const result=await getDocs(collection(db,"comics"));
+ comicList.innerHTML="";
+ result.forEach(d=>{
+ const c=d.data();
+ comicList.innerHTML+=`
+ <div class="comic">
+ <img src="${escapeHTML(c.image)}" alt="Comic cover">
+ <h3>${escapeHTML(c.title)}</h3>
+ <button onclick="openComic('${d.id}')">View Episodes</button>
+ </div>`;
+ });
 }
 
-// Logout
-export async function logoutUser() {
-  await signOut(auth);
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
 
-// Check administrator status
-export async function checkAdmin() {
-  if (!auth.currentUser) return false;
+window.addComic=async()=>{
+ if(!await isAdmin())return alert("Admin only");
+ await addDoc(collection(db,"comics"),{
+ title:comicTitle.value,
+ image:comicImage.value,
+ createdAt:serverTimestamp()
+ });
+ alert("Comic published!");
+ loadComics();
+};
 
-  const adminDoc = await getDoc(
-    doc(db, "admins", auth.currentUser.uid)
-  );
+window.openComic=async(id)=>{
+ selectedComic=id;
+ const result=await getDocs(collection(db,"comics",id,"episodes"));
+ let html="<h3>Episodes</h3>";
+ for(const d of result.docs){
+ const e=d.data();
+ html+=`<p>${escapeHTML(e.title)} - ${e.isFree?"FREE":"500 TZS"}
+ <button onclick="readEpisode('${id}','${d.id}')">Read</button></p>`;
+ }
+ document.getElementById("adminContent").innerHTML=html;
+ document.getElementById("admin").classList.remove("hidden");
+};
 
-  return adminDoc.exists();
-}
+window.addEpisode=async()=>{
+ if(!await isAdmin())return alert("Admin only");
+ await addDoc(collection(db,"comics",episodeComic.value,"episodes"),{
+ title:episodeTitle.value,
+ image:episodeImage.value,
+ isFree:episodeType.value==="true",
+ createdAt:serverTimestamp()
+ });
+ alert("Episode added!");
+};
+
+window.readEpisode=async(comicId,episodeId)=>{
+ if(!auth.currentUser)return alert("Please login first");
+ const e=await getDoc(doc(db,"comics",comicId,"episodes",episodeId));
+ if(!e.exists())return alert("Episode not found");
+ const data=e.data();
+
+ if(!data.isFree){
+ const purchase=await getDoc(doc(db,"users",auth.currentUser.uid,
+ "purchases",comicId+"_"+episodeId));
+ if(!purchase.exists()||purchase.data().status!=="approved"){
+ selectedComic=comicId;
+ selectedEpisode=episodeId;
+ document.getElementById("payment").classList.remove("hidden");
+ return;
+ }
+ }
+
+ alert("Episode image: "+data.image);
+};
+
+window.submitPayment=async()=>{
+ if(!auth.currentUser)return alert("Login first");
+ if(!selectedComic||!selectedEpisode)return;
+ try{
+ await addDoc(collection(db,"paymentRequests"),{
+ userId:auth.currentUser.uid,
+ comicId:selectedComic,
+ episodeId:selectedEpisode,
+ amount:500,
+ transaction:transaction.value.trim(),
+ status:"pending",
+ createdAt:serverTimestamp()
+ });
+ alert("Payment submitted for verification!");
+ }catch(e){alert(e.message)}
+};
+
+loadComics();
+</script>
+</body>
+</html>
 
 
 <!DOCTYPE html>
