@@ -200,12 +200,34 @@ window.showSection = id => {
   else { $(id).classList.remove("hidden"); $(id).scrollIntoView({behavior:"smooth"}); }
 };
 
+async function isAdmin() 
+  
 async function isAdmin() {
   const user = auth.currentUser;
-  if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL) return false;
+
+  if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+    return false;
+  }
+
   const adminDoc = await getDoc(doc(db, "admins", user.uid));
+
   return adminDoc.exists() && adminDoc.data().role === "admin";
 }
+
+async function checkAdminAccess() {
+  const allowed = await isAdmin();
+
+  const adminPanel = document.getElementById("admin");
+
+  if (adminPanel) {
+    if (allowed) {
+      adminPanel.classList.remove("hidden");
+    } else {
+      adminPanel.classList.add("hidden");
+    }
+  }
+}
+
 
 window.register = async () => {
   const email = $("regEmail").value.trim();
