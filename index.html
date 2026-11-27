@@ -1,4 +1,129 @@
 
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null &&
+        request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null &&
+        request.auth.uid == uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /comics/{comicId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /episodes/{episodeId} {
+        allow read: if resource.data.isFree == true ||
+          isAdmin() ||
+          (request.auth != null &&
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)/purchases/$(comicId + "_" + episodeId)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)/purchases/$(comicId + "_" + episodeId)).data.status == "approved");
+        allow write: if isAdmin();
+      }
+    }
+
+    match /users/{uid}/purchases/{purchaseId} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /paymentRequests/{paymentId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == "pending" &&
+        request.resource.data.amount == 500;
+      allow read: if request.auth != null &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+  }
+}
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// Replace these values with your Firebase project configuration
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+// Register a reader
+export async function registerUser(email, password) {
+  const result = await createUserWithEmailAndPassword(
+    auth, email, password
+  );
+
+  await setDoc(doc(db, "users", result.user.uid), {
+    email: email,
+    createdAt: new Date().toISOString()
+  });
+
+  return result.user;
+}
+
+// Login
+export async function loginUser(email, password) {
+  const result = await signInWithEmailAndPassword(
+    auth, email, password
+  );
+
+  return result.user;
+}
+
+// Logout
+export async function logoutUser() {
+  await signOut(auth);
+}
+
+// Check administrator status
+export async function checkAdmin() {
+  if (!auth.currentUser) return false;
+
+  const adminDoc = await getDoc(
+    doc(db, "admins", auth.currentUser.uid)
+  );
+
+  return adminDoc.exists();
+}
+
 
 <!DOCTYPE html>
 <html lang="en">
