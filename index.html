@@ -1,4 +1,266 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiramGo Comics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#191329;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:#c69aff}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{padding:65px 7%;background:linear-gradient(90deg,#170e29,#39205e);min-height:310px}
+.hero small{color:#d1a9ff;letter-spacing:3px}
+.hero h1{font-size:42px;margin:15px 0}
+.hero p{max-width:500px;color:#ded4ec;line-height:1.7}
+button{background:#a65cff;border:0;color:white;padding:12px 22px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:hover{background:#8435df}
+section{padding:30px 6%}
+.section-title{font-size:24px;margin-bottom:20px}
+.search{width:100%;max-width:450px;padding:14px;border-radius:8px;border:1px solid #59466d;background:#211a30;color:white;margin-bottom:20px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{background:#29213b}
+.categories button.active{background:#a65cff}
+.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
+.comic{background:#211a30;border-radius:12px;overflow:hidden}
+.cover{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:23px;font-weight:bold;background:linear-gradient(145deg,#342052,#8d4fbb)}
+.cover.two{background:linear-gradient(145deg,#102c42,#287c91)}
+.cover.three{background:linear-gradient(145deg,#451d30,#b94e65)}
+.cover.four{background:linear-gradient(145deg,#20204d,#6969b7)}
+.comic-info{padding:13px}
+.comic-info h3{font-size:16px;margin:3px 0 8px}
+.comic-info p{font-size:12px;color:#bdb1ce}
+.comic-info button{width:100%;padding:10px}
+.tag{font-size:11px;color:#c69aff}
+.about{background:#1c152b;line-height:1.8;color:#d8cce8}
+footer{text-align:center;padding:25px;color:#a99ab9;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#080610ee;z-index:10;padding:25px;overflow:auto}
+.modal-content{max-width:550px;margin:50px auto;background:#211a30;padding:25px;border-radius:12px}
+.close{float:right;background:#44344f}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ SiramGo</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#comics">Comics</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<small>WELCOME TO SIRAMGO</small>
+<h1>Stories Beyond Imagination.</h1>
+<p>Discover amazing manga, romance, fantasy, mystery and adventure. Enter a world where every page tells a story.</p>
+<a href="#comics"><button>Explore Comics →</button></a>
+</div>
+
+<section id="comics">
+<h2 class="section-title">Discover Comics ✨</h2>
+<input class="search" id="search" placeholder="Search your favourite comic..." oninput="filterComics()">
+
+<div class="categories">
+<button class="active" onclick="category('All',this)">All</button>
+<button onclick="category('Fantasy',this)">Fantasy</button>
+<button onclick="category('Romance',this)">Romance</button>
+<button onclick="category('Mystery',this)">Mystery</button>
+<button onclick="category('Drama',this)">Drama</button>
+</div>
+
+<div class="comics" id="comicList">
+<div class="comic" data-category="Fantasy">
+<div class="cover">THE<br>13TH<br>SHADOW</div>
+<div class="comic-info">
+<span class="tag">FANTASY • MYSTERY</span>
+<h3>THE 13TH SHADOW</h3>
+<p>Episode 1 • Original series</p>
+<button onclick="readComic('THE 13TH SHADOW','A mysterious shadow appears, changing everything. Welcome to Episode 1. More adventures are coming!')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Romance">
+<div class="cover two">FOREVER<br>OURS</div>
+<div class="comic-info">
+<span class="tag">ROMANCE • DRAMA</span>
+<h3>FOREVER OURS</h3>
+<p>Episode 1 • Love story</p>
+<button onclick="readComic('FOREVER OURS','A beautiful story of friendship, love, heartbreak and hope. The journey begins here.')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Drama">
+<div class="cover three">CAMPUS<br>DREAMS</div>
+<div class="comic-info">
+<span class="tag">DRAMA • CAMPUS</span>
+<h3>CAMPUS DREAMS</h3>
+<p>Episode 1 • Student life</p>
+<button onclick="readComic('CAMPUS DREAMS','New friends, difficult choices and unexpected adventures. University life is never simple.')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Mystery">
+<div class="cover four">THE<br>HIDDEN<br>SECRET</div>
+<div class="comic-info">
+<span class="tag">MYSTERY • THRILLER</span>
+<h3>THE HIDDEN SECRET</h3>
+<p>Coming soon</p>
+<button onclick="readComic('THE HIDDEN SECRET','This comic is coming soon. Stay tuned for its first episode!')">Discover</button>
+</div></div>
+</div>
+</section>
+
+<section class="about" id="about">
+<h2>About SiramGo</h2>
+<p>SiramGo is a home for original comic stories and creative imagination. Discover new characters, exciting adventures and unforgettable stories. Read, explore and enjoy!</p>
+</section>
+
+<footer>
+© 2026 SiramGo Comics. All rights reserved.
+<br>Every story begins with imagination. ✨
+</footer>
+
+<div class="modal" id="reader">
+<div class="modal-content">
+<button class="close" onclick="closeReader()">Close ✕</button>
+<h2 id="readerTitle"></h2>
+<p id="readerText"></p>
+<p style="color:#c69aff">Enjoy reading on SiramGo!</p>
+</div>
+</div>
+
+<script>
+function readComic(title,description){
+document.getElementById('readerTitle').textContent=title;
+document.getElementById('readerText').textContent=description;
+document.getElementById('reader').style.display='block';
+}
+function closeReader(){
+document.getElementById('reader').style.display='none';
+}
+let selectedCategory='All';
+function category(name,button){
+selectedCategory=name;
+document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+filterComics();
+}
+function filterComics(){
+let search=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.comic').forEach(comic=>{
+let matchesCategory=selectedCategory==='All'||comic.dataset.category===selectedCategory;
+let matchesSearch=comic.innerText.toLowerCase().includes(search);
+comic.style.display=matchesCategory&&matchesSearch?'block':'none';
+});
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiramGo Comics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#100d1b;color:white}
+header{padding:20px;background:#1c1630;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#ff64c8}
+nav a{color:white;text-decoration:none;margin-left:12px}
+.hero{padding:55px 22px;text-align:center;background:linear-gradient(135deg,#34165b,#9c236e)}
+.hero h1{font-size:40px;margin-bottom:10px}
+.hero p{font-size:17px}
+.btn{background:#ff64c8;color:#170e25;padding:12px 20px;border-radius:25px;text-decoration:none;font-weight:bold;border:none;cursor:pointer}
+section{padding:25px}
+h2{color:#ff64c8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}
+.card{background:#211a35;border-radius:15px;overflow:hidden}
+.cover{height:220px;display:flex;align-items:center;justify-content:center;font-size:55px;background:linear-gradient(135deg,#51217a,#d43d8e)}
+.card-content{padding:15px}
+.card h3{margin-top:0}
+.card p{color:#d5cce5;font-size:14px}
+footer{text-align:center;padding:25px;background:#1c1630;color:#aaa}
+#reader{display:none;background:#211a35;padding:20px;border-radius:15px;margin:20px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">SiramGo ✨</div>
+<nav><a href="#home">Home</a><a href="#comics">Comics</a></nav>
+</header>
+
+<div class="hero" id="home">
+<h1>Welcome to SiramGo</h1>
+<p>Discover stories. Feel the adventure. Read comics.</p>
+<p>Explore romance, fantasy, mystery and drama.</p>
+<a href="#comics" class="btn">Explore Comics</a>
+</div>
+
+<section id="comics">
+<h2>Featured Comics</h2>
+<div class="grid">
+
+<div class="card">
+<div class="cover">🌙</div>
+<div class="card-content">
+<h3>The 13th Shadow</h3>
+<p>A mysterious shadow hides a secret that could change everything.</p>
+<button class="btn" onclick="read('The 13th Shadow','The night was silent. A strange symbol appeared on the old school gate. Nobody knew that the thirteenth shadow had awakened. What would happen next?')">Read Story</button>
+</div>
+</div>
+
+<div class="card">
+<div class="cover">💗</div>
+<div class="card-content">
+<h3>Forever Ours</h3>
+<p>A story about friendship, love, heartbreak and growing up.</p>
+<button class="btn" onclick="read('Forever Ours','Some friendships become memories, some become family, and some unexpectedly become love. This is the beginning of a beautiful journey.')">Read Story</button>
+</div>
+</div>
+
+<div class="card">
+<div class="cover">🎓</div>
+<div class="card-content">
+<h3>Campus Dreams</h3>
+<p>University life, friendships, secrets and dreams of the future.</p>
+<button class="btn" onclick="read('Campus Dreams','A new university, a new beginning, and unexpected challenges. She came to study, but life had other plans.')">Read Story</button>
+</div>
+</div>
+
+</div>
+</section>
+
+<div id="reader">
+<h2 id="storytitle"></h2>
+<p id="storytext"></p>
+<button class="btn" onclick="document.getElementById('reader').style.display='none'">Close Story</button>
+</div>
+
+<section>
+<h2>About SiramGo</h2>
+<p>SiramGo is a home for creative stories and original comics. Discover new characters, adventures, romance, fantasy and stories from imaginative creators.</p>
+</section>
+
+<footer>
+<p>© 2026 SiramGo Comics</p>
+<p>Every story begins with imagination.</p>
+</footer>
+
+<script>
+function read(title,text){
+document.getElementById('reader').style.display='block';
+document.getElementById('storytitle').innerText=title;
+document.getElementById('storytext').innerText=text;
+document.getElementById('reader').scrollIntoView({behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
