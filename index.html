@@ -1,20 +1,159 @@
+HTML
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SiramGo Comics — We build worlds. You enter them.</title>
-<meta name="description" content="Discover original comics at SiramGo Comics.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiramGo Comics</title>
 <style>
-:root{--bg:#100e15;--card:#1b1723;--ink:#f7f3fa;--muted:#b9adca;--red:#ef3158;--purple:#8b5cf6;--line:#33283e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:750;background:var(--red);color:white}button.secondary{background:#30243c;border:1px solid var(--line)}.wrap{max-width:1100px;margin:auto;padding:20px}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}.logo{font-size:1.2rem;font-weight:900;letter-spacing:.14em}.logo span{color:var(--red)}.navlinks{display:flex;gap:18px;color:var(--muted);font-size:.95rem}.hero{margin-top:30px;min-height:350px;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,52px);background:radial-gradient(circle at 80% 15%,#702347 0,transparent 30%),linear-gradient(135deg,#22172d,#111019 65%);display:flex;align-items:center}.hero-content{max-width:650px}.eyebrow{color:#ff8298;font-weight:800;letter-spacing:.16em;font-size:.8rem}.hero h1{font-size:clamp(2.4rem,7vw,5rem);line-height:.95;margin:14px 0;text-transform:uppercase}.hero p{color:var(--muted);font-size:1.1rem;max-width:530px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.section{margin:38px 0}.section h2{font-size:1.65rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.comic{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.cover{height:230px;border-radius:14px;background:linear-gradient(160deg,#4a1736,#171020 58%,#990f34);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;position:relative;overflow:hidden}.cover:before{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:#ff284f;filter:blur(35px);opacity:.4;right:-20px;top:-25px}.cover h3{font-size:1.65rem;z-index:1}.cover p{z-index:1;color:#e6c9dd}.tag{display:inline-block;border:1px solid #57394e;border-radius:30px;padding:4px 10px;color:#f7b7ce;font-size:.8rem;margin:8px 0}.muted{color:var(--muted)}.reader{display:none;margin:24px 0;border:1px solid var(--line);border-radius:20px;background:#16121c;padding:20px}.reader.open{display:block}.panel{border:1px solid #49354e;background:linear-gradient(135deg,#27192c,#15111b);border-radius:15px;padding:18px;margin:12px auto;max-width:680px;min-height:115px}.panel small{color:#ff8ca9;letter-spacing:.08em}.panel p{font-size:1.06rem;line-height:1.55}.dialogue{color:#fff;font-weight:650}.footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.9rem}.notice{border:1px solid #594432;background:#2b2116;border-radius:14px;padding:14px;color:#f5d9a8}.close{float:right;background:#30243c}.hidden{display:none}@media(max-width:650px){.navlinks{display:none}.hero{min-height:300px}.wrap{padding:14px}.cover{height:190px}}
-</style></head>
-<body><div class="wrap">
-<header class="nav"><a class="logo" href="#home">SIRAMGO <span>COMICS</span></a><nav class="navlinks"><a href="#stories">Stories</a><a href="#free">Free episodes</a><a href="#about">About</a></nav><button class="secondary" onclick="document.getElementById('stories').scrollIntoView({behavior:'smooth'})">Explore</button></header>
-<main id="home"><section class="hero"><div class="hero-content"><div class="eyebrow">ORIGINAL STORIES · DIGITAL COMICS</div><h1>The 13th<br><span style="color:var(--red)">Shadow</span></h1><p>Some shadows don't belong to their owners. Enter a world of secrets, supernatural powers, and dangerous truths.</p><div class="actions"><button onclick="readEpisode()">Read Episode 1 — Free</button><button class="secondary" onclick="document.getElementById('stories').scrollIntoView({behavior:'smooth'})">Explore stories</button></div></div></section>
-<section class="section" id="stories"><h2>Featured story</h2><div class="grid"><article class="comic"><div class="cover"><div class="eyebrow">SIRAMGO ORIGINAL</div><h3>THE 13TH<br>SHADOW</h3><p>Dark Fantasy · Mystery</p></div><span class="tag">EPISODE 1 FREE</span><p class="muted">A strange shadow. A missing memory. A secret that should never awaken.</p><button onclick="readEpisode()">Start reading</button></article><article class="comic"><div class="cover" style="background:linear-gradient(160deg,#243d60,#171020 58%,#267b8b)"><h3>COMING<br>SOON</h3><p>New worlds are in progress</p></div><span class="tag">IN DEVELOPMENT</span><p class="muted">More original stories are coming to SiramGo.</p><button class="secondary" onclick="alert('Follow SiramGo for new story announcements!')">Stay tuned</button></article></div></section>
-<section class="reader" id="reader"><button class="close secondary" onclick="closeReader()">Close reader</button><div class="eyebrow">EPISODE 1 · FREE PREVIEW</div><h2>THE 13TH SHADOW: The Shadow That Blinked</h2><p class="muted">A text-preview script layout. Illustrated panel art can be added later.</p>
-<div class="panel"><small>PANEL 1</small><p>Rain drapes the city in silver. A young woman walks alone under flickering streetlights.</p></div><div class="panel"><small>PANEL 2</small><p class="dialogue">MIRA: “I should've taken the bus.”</p></div><div class="panel"><small>PANEL 3</small><p>A puddle reflects her silhouette. The reflection raises its head before she does.</p></div><div class="panel"><small>PANEL 4</small><p class="dialogue">MIRA: “...What?”</p></div><div class="panel"><small>PANEL 5</small><p>She turns. The street behind her is empty, but the shadow at her feet stretches toward a dark alley.</p></div><div class="panel"><small>PANEL 6</small><p class="dialogue">VOICE: “You finally came back.”</p></div><div class="panel"><small>PANEL 7</small><p>Mira freezes. She has never heard the voice, yet it sounds like someone calling from a dream she cannot remember.</p></div><div class="panel"><small>PANEL 8</small><p class="dialogue">MIRA: “Who's there?”</p></div><div class="panel"><small>PANEL 9</small><p>The streetlight bursts. Darkness swallows the alley and a red glimmer appears in the wall of shadow.</p></div><div class="panel"><small>PANEL 10</small><p>Her shadow detaches from her shoes. It stands upright, taller than her, with a shape like a person.</p></div><div class="panel"><small>PANEL 11</small><p class="dialogue">SHADOW: “Don't let them find the thirteenth.”</p></div><div class="panel"><small>PANEL 12</small><p class="dialogue">MIRA: “The thirteenth what?”</p></div><div class="panel"><small>PANEL 13</small><p>A cold pulse moves through the street. Every window in the block goes dark at once.</p></div><div class="panel"><small>PANEL 14</small><p>The shadow reaches toward her, but its fingers dissolve into smoke before touching her.</p></div><div class="panel"><small>PANEL 15</small><p class="dialogue">SHADOW: “The thirteenth bearer.”</p></div><div class="panel"><small>PANEL 16</small><p>Images flash in Mira's mind: a stone doorway, thirteen marks, and a hand covered in black ash.</p></div><div class="panel"><small>PANEL 17</small><p class="dialogue">MIRA: “Stop! I don't know you!”</p></div><div class="panel"><small>PANEL 18</small><p>The shadow folds back into the pavement. The rain suddenly feels warm.</p></div><div class="panel"><small>PANEL 19</small><p>Mira looks at her palm. A small black symbol has appeared, pulsing like a heartbeat.</p></div><div class="panel"><small>PANEL 20</small><p class="dialogue">UNKNOWN TEXT MESSAGE: “If your shadow spoke, RUN.”</p><p><strong>TO BE CONTINUED…</strong></p></div>
-<div class="notice"><strong>Premium episodes are not yet available.</strong> This starter website is a prototype. Add artwork, a verified payment method and delivery process before selling.</div></section>
-<section class="section" id="free"><h2>Read free</h2><p class="muted">Begin with our featured story. Episode 1 is free to read in this prototype.</p><button onclick="readEpisode()">Read Episode 1</button></section>
-<section class="section" id="about"><h2>About SiramGo</h2><p class="muted">SiramGo Comics is an independent digital comic concept built around original stories, imaginative worlds and emerging creators. We are growing one story at a time.</p></section>
-</main><footer class="footer"><strong>SIRAMGO COMICS</strong><p>We build worlds. You enter them.</p><p>Prototype · Free starter site · 2026</p></footer></div>
-<script>function readEpisode(){let r=document.getElementById('reader');r.classList.add('open');r.scrollIntoView({behavior:'smooth'})}function closeReader(){document.getElementById('reader').classList.remove('open')}</script></body></html>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#191329;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:#c69aff}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{padding:65px 7%;background:linear-gradient(90deg,#170e29,#39205e);min-height:310px}
+.hero small{color:#d1a9ff;letter-spacing:3px}
+.hero h1{font-size:42px;margin:15px 0}
+.hero p{max-width:500px;color:#ded4ec;line-height:1.7}
+button{background:#a65cff;border:0;color:white;padding:12px 22px;border-radius:7px;font-weight:bold;cursor:pointer}
+button:hover{background:#8435df}
+section{padding:30px 6%}
+.section-title{font-size:24px;margin-bottom:20px}
+.search{width:100%;max-width:450px;padding:14px;border-radius:8px;border:1px solid #59466d;background:#211a30;color:white;margin-bottom:20px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{background:#29213b}
+.categories button.active{background:#a65cff}
+.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
+.comic{background:#211a30;border-radius:12px;overflow:hidden}
+.cover{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:23px;font-weight:bold;background:linear-gradient(145deg,#342052,#8d4fbb)}
+.cover.two{background:linear-gradient(145deg,#102c42,#287c91)}
+.cover.three{background:linear-gradient(145deg,#451d30,#b94e65)}
+.cover.four{background:linear-gradient(145deg,#20204d,#6969b7)}
+.comic-info{padding:13px}
+.comic-info h3{font-size:16px;margin:3px 0 8px}
+.comic-info p{font-size:12px;color:#bdb1ce}
+.comic-info button{width:100%;padding:10px}
+.tag{font-size:11px;color:#c69aff}
+.about{background:#1c152b;line-height:1.8;color:#d8cce8}
+footer{text-align:center;padding:25px;color:#a99ab9;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#080610ee;z-index:10;padding:25px;overflow:auto}
+.modal-content{max-width:550px;margin:50px auto;background:#211a30;padding:25px;border-radius:12px}
+.close{float:right;background:#44344f}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">✦ SiramGo</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#comics">Comics</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<small>WELCOME TO SIRAMGO</small>
+<h1>Stories Beyond Imagination.</h1>
+<p>Discover amazing manga, romance, fantasy, mystery and adventure. Enter a world where every page tells a story.</p>
+<a href="#comics"><button>Explore Comics →</button></a>
+</div>
+
+<section id="comics">
+<h2 class="section-title">Discover Comics ✨</h2>
+<input class="search" id="search" placeholder="Search your favourite comic..." oninput="filterComics()">
+
+<div class="categories">
+<button class="active" onclick="category('All',this)">All</button>
+<button onclick="category('Fantasy',this)">Fantasy</button>
+<button onclick="category('Romance',this)">Romance</button>
+<button onclick="category('Mystery',this)">Mystery</button>
+<button onclick="category('Drama',this)">Drama</button>
+</div>
+
+<div class="comics" id="comicList">
+<div class="comic" data-category="Fantasy">
+<div class="cover">THE<br>13TH<br>SHADOW</div>
+<div class="comic-info">
+<span class="tag">FANTASY • MYSTERY</span>
+<h3>THE 13TH SHADOW</h3>
+<p>Episode 1 • Original series</p>
+<button onclick="readComic('THE 13TH SHADOW','A mysterious shadow appears, changing everything. Welcome to Episode 1. More adventures are coming!')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Romance">
+<div class="cover two">FOREVER<br>OURS</div>
+<div class="comic-info">
+<span class="tag">ROMANCE • DRAMA</span>
+<h3>FOREVER OURS</h3>
+<p>Episode 1 • Love story</p>
+<button onclick="readComic('FOREVER OURS','A beautiful story of friendship, love, heartbreak and hope. The journey begins here.')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Drama">
+<div class="cover three">CAMPUS<br>DREAMS</div>
+<div class="comic-info">
+<span class="tag">DRAMA • CAMPUS</span>
+<h3>CAMPUS DREAMS</h3>
+<p>Episode 1 • Student life</p>
+<button onclick="readComic('CAMPUS DREAMS','New friends, difficult choices and unexpected adventures. University life is never simple.')">Read Now</button>
+</div></div>
+
+<div class="comic" data-category="Mystery">
+<div class="cover four">THE<br>HIDDEN<br>SECRET</div>
+<div class="comic-info">
+<span class="tag">MYSTERY • THRILLER</span>
+<h3>THE HIDDEN SECRET</h3>
+<p>Coming soon</p>
+<button onclick="readComic('THE HIDDEN SECRET','This comic is coming soon. Stay tuned for its first episode!')">Discover</button>
+</div></div>
+</div>
+</section>
+
+<section class="about" id="about">
+<h2>About SiramGo</h2>
+<p>SiramGo is a home for original comic stories and creative imagination. Discover new characters, exciting adventures and unforgettable stories. Read, explore and enjoy!</p>
+</section>
+
+<footer>
+© 2026 SiramGo Comics. All rights reserved.
+<br>Every story begins with imagination. ✨
+</footer>
+
+<div class="modal" id="reader">
+<div class="modal-content">
+<button class="close" onclick="closeReader()">Close ✕</button>
+<h2 id="readerTitle"></h2>
+<p id="readerText"></p>
+<p style="color:#c69aff">Enjoy reading on SiramGo!</p>
+</div>
+</div>
+
+<script>
+function readComic(title,description){
+document.getElementById('readerTitle').textContent=title;
+document.getElementById('readerText').textContent=description;
+document.getElementById('reader').style.display='block';
+}
+function closeReader(){
+document.getElementById('reader').style.display='none';
+}
+let selectedCategory='All';
+function category(name,button){
+selectedCategory=name;
+document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+filterComics();
+}
+function filterComics(){
+let search=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.comic').forEach(comic=>{
+let matchesCategory=selectedCategory==='All'||comic.dataset.category===selectedCategory;
+let matchesSearch=comic.innerText.toLowerCase().includes(search);
+comic.style.display=matchesCategory&&matchesSearch?'block':'none';
+});
+}
+</script>
+</body>
+</html>
