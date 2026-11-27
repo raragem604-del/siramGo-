@@ -1,190 +1,164 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SiramGo Comics</title>
-
 <style>
+:root{--bg:#100d1b;--panel:#211a30;--purple:#a65cff;--gold:#ffb347;--muted:#c9bfd6}
 *{box-sizing:border-box}
-body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
-header{background:#21152f;padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-.logo{font-size:24px;font-weight:bold;color:#ffb347}
-button{background:#a65cff;color:white;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
-button:hover{opacity:.85}
-input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#292137;color:white;border:1px solid #59466d;border-radius:7px}
-main{max-width:1050px;margin:auto;padding:16px}
-section{background:#211a30;padding:18px;border-radius:12px;margin:18px 0}
-h2{color:#ffb347}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{background:#191329;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:bold;color:#d3a7ff}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1000px;margin:auto;padding:18px}
+.hero{padding:34px 22px;background:linear-gradient(120deg,#24133d,#563078);border-radius:14px;margin:18px 0}
+h1,h2,h3{margin-top:0}
+h2{color:#d3a7ff}
+section{background:var(--panel);padding:18px;border-radius:12px;margin:16px 0}
 .hidden{display:none!important}
-.hero{padding:35px 20px;background:linear-gradient(135deg,#32164e,#753b91);border-radius:12px;text-align:center}
-.hero h1{font-size:36px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.card{background:#30253e;border-radius:10px;overflow:hidden}
-.card img{width:100%;height:190px;object-fit:cover}
-.card-content{padding:12px}
-.card p{color:#cfc2dc;font-size:13px}
-.muted{color:#c7b9d6}
-.tag{color:#ffb347;font-size:12px}
-.episode{background:#30253e;padding:13px;border-radius:8px;margin:10px 0}
-.page-image{width:100%;max-width:650px;display:block;margin:12px auto;border-radius:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1}
-footer{text-align:center;padding:25px;color:#aaa}
-#reader{text-align:center}
-#reader img{max-height:75vh;object-fit:contain}
-.status{padding:8px;border-radius:6px;background:#342743;margin:8px 0}
-.danger{background:#b83250}
-.success{color:#65e6a0}
-.warning{color:#ffcf70}
-button:disabled{opacity:.5}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 12px;border-radius:7px;border:1px solid #665879;background:#171222;color:white}
+textarea{min-height:85px;resize:vertical}
+button{background:var(--purple);color:#fff;border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#514360}
+button.danger{background:#a83d58}
+button.gold{background:var(--gold);color:#21152b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card,.episode{background:#30253e;padding:13px;border-radius:10px}
+.card img{width:100%;height:210px;object-fit:cover;border-radius:7px;background:#171222}
+.card p,.muted{color:var(--muted);line-height:1.5}
+.tag{color:#ffcf86;font-size:12px}
+.status{padding:10px;border:1px solid #59476d;border-radius:8px;margin:9px 0}
+#readerImage{display:block;width:100%;max-height:75vh;object-fit:contain;background:#080610;margin:10px auto}
+#message{position:sticky;top:0;background:#ffdf9b;color:#25172c;padding:10px;text-align:center;z-index:9;display:none}
+footer{text-align:center;color:#a99ab9;padding:25px}
+label{display:block;color:#ddd;margin-top:5px}
+@media(max-width:560px){header{align-items:flex-start}.logo{width:100%}main{padding:12px}.hero{padding:25px 16px}}
 </style>
 </head>
-
 <body>
-
+<div id="message" role="status"></div>
 <header>
- <div class="logo">✦ SiramGo</div>
- <div class="row">
-  <button onclick="showSection('login')">Login</button>
-  <button onclick="showSection('register')">Sign Up</button>
- </div>
+  <div class="logo">✦ SiramGo</div>
+  <nav>
+    <button class="secondary" onclick="showSection('discover')">Home</button>
+    <button class="secondary" id="loginNav" onclick="showSection('login')">Login</button>
+    <button class="secondary" id="registerNav" onclick="showSection('register')">Sign Up</button>
+    <button class="secondary hidden" id="libraryNav" onclick="showMyLibrary()">My Library</button>
+    <button class="secondary hidden" id="logoutNav" onclick="logout()">Logout</button>
+  </nav>
 </header>
-
 <main>
+  <div class="hero" id="hero">
+    <p class="tag">WELCOME TO SIRAMGO</p>
+    <h1>Stories Beyond Imagination ✨</h1>
+    <p>Discover romance, fantasy, mystery and adventure.</p>
+    <button class="gold" onclick="showSection('discover')">Explore Comics</button>
+  </div>
 
-<div class="hero">
- <h1>Stories Beyond Imagination ✨</h1>
- <p>Discover romance, fantasy, mystery and adventure.</p>
- <button onclick="document.getElementById('comicsSection').scrollIntoView()">Explore Comics</button>
-</div>
+  <section id="login" class="hidden">
+    <h2>Login</h2>
+    <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Your email">
+    <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <button class="secondary" onclick="showSection('register')">Create account</button>
+  </section>
 
-<section id="account" class="hidden">
- <h2>My Account</h2>
- <p id="welcome"></p>
- <button onclick="showMyLibrary()">My Library</button>
- <button onclick="logout()">Logout</button>
-</section>
+  <section id="register" class="hidden">
+    <h2>Create Account</h2>
+    <label>Email</label><input id="regEmail" type="email" autocomplete="email" placeholder="Your email">
+    <label>Password (at least 6 characters)</label><input id="regPass" type="password" autocomplete="new-password" placeholder="Create password">
+    <button onclick="register()">Sign Up</button>
+    <button class="secondary" onclick="showSection('login')">I already have an account</button>
+  </section>
 
-<section id="register" class="hidden">
- <h2>Create Account</h2>
- <input id="regEmail" type="email" placeholder="Email">
- <input id="regPass" type="password" placeholder="Password (at least 6 characters)">
- <button onclick="register()">Create Account</button>
-</section>
+  <section id="account" class="hidden">
+    <h2>My Account</h2>
+    <p id="welcome"></p>
+    <p id="adminStatus" class="muted"></p>
+  </section>
 
-<section id="login" class="hidden">
- <h2>Login</h2>
- <input id="email" type="email" placeholder="Email">
- <input id="password" type="password" placeholder="Password">
- <button onclick="login()">Login</button>
-</section>
+  <section id="discover">
+    <h2>Discover Comics 📚</h2>
+    <input id="search" placeholder="Search comics..." oninput="loadComics()">
+    <div class="grid" id="comicList"><p>Loading comics...</p></div>
+  </section>
 
-<section id="admin" class="hidden">
- <h2>👑 Admin Dashboard</h2>
+  <section id="episodesSection" class="hidden">
+    <button class="secondary" onclick="backToComics()">← Back to comics</button>
+    <h2 id="episodesHeading">Episodes</h2>
+    <div class="grid" id="episodeList"></div>
+  </section>
 
- <h3>Add / Edit Comic</h3>
- <input id="comicId" type="hidden">
- <input id="comicTitle" placeholder="Comic title">
- <input id="comicCategory" placeholder="Category e.g. Romance">
- <textarea id="comicDescription" placeholder="Comic description"></textarea>
- <label>Comic cover image</label>
- <input id="comicCover" type="file" accept="image/*">
- <button onclick="saveComic()">Save Comic</button>
- <button onclick="clearComicForm()">Clear Form</button>
+  <section id="reader" class="hidden">
+    <button class="secondary" onclick="backToEpisodes()">← Back to episodes</button>
+    <h2 id="readerTitle"></h2>
+    <img id="readerImage" alt="Comic page">
+    <p id="pageCounter"></p>
+    <button onclick="previousPage()">Previous</button>
+    <button onclick="nextPage()">Next</button>
+  </section>
 
- <hr>
+  <section id="payment" class="hidden">
+    <h2>Unlock Premium Episode</h2>
+    <p>Price: <strong>500 TZS</strong></p>
+    <p class="muted">Lipa kwa M-Pesa kwa kutumia maelekezo ya mmiliki wa SiramGo, kisha weka namba ya muamala hapa. Malipo yatahakikiwa na admin.</p>
+    <label>M-Pesa transaction reference</label>
+    <input id="transaction" placeholder="Mfano: ABC123XYZ">
+    <button onclick="submitPayment()">Submit Payment</button>
+    <button class="secondary" onclick="backToEpisodes()">Cancel</button>
+  </section>
 
- <h3>Add / Edit Episode</h3>
- <select id="episodeComic"></select>
- <input id="episodeId" type="hidden">
- <input id="episodeTitle" placeholder="Episode title">
- <select id="episodeType">
-  <option value="true">Free</option>
-  <option value="false">Premium - 500 TZS</option>
- </select>
- <label>Upload episode pages (you can select multiple images)</label>
- <input id="episodePages" type="file" accept="image/*" multiple>
- <p class="muted">When editing, leave the upload empty to keep existing pages.</p>
- <button onclick="saveEpisode()">Save Episode</button>
- <button onclick="clearEpisodeForm()">Clear Form</button>
+  <section id="library" class="hidden">
+    <h2>My Library</h2>
+    <div id="libraryContent"></div>
+  </section>
 
- <hr>
- <h3>Manage Comics and Episodes</h3>
- <div id="adminContent">Loading...</div>
+  <section id="admin" class="hidden">
+    <h2>👑 Admin Dashboard</h2>
+    <p class="muted">Sehemu hii inaonekana kwa akaunti ya admin pekee.</p>
+    <h3>Add / Edit Comic</h3>
+    <input id="comicId" type="hidden">
+    <label>Comic title</label><input id="comicTitle" placeholder="Comic title">
+    <label>Category</label><input id="comicCategory" placeholder="Fantasy, Romance, Mystery...">
+    <label>Description</label><textarea id="comicDescription" placeholder="Comic description"></textarea>
+    <label>Cover image URL (au upload hapa chini)</label><input id="comicImageUrl" placeholder="https://...">
+    <label>Upload cover image</label><input id="comicCover" type="file" accept="image/*">
+    <button onclick="saveComic()">Save / Publish Comic</button>
+    <button class="secondary" onclick="clearComicForm()">Clear</button>
 
- <hr>
- <h3>Payment Requests</h3>
- <div id="paymentRequests">Loading...</div>
-</section>
+    <hr>
+    <h3>Add / Edit Episode</h3>
+    <input id="episodeId" type="hidden">
+    <label>Choose comic</label><select id="episodeComic"></select>
+    <label>Episode title</label><input id="episodeTitle" placeholder="Episode title">
+    <label>Episode type</label>
+    <select id="episodeType"><option value="true">Free</option><option value="false">Premium - 500 TZS</option></select>
+    <label>Upload episode pages (select multiple images)</label><input id="episodePages" type="file" accept="image/*" multiple>
+    <p class="muted">Au kama picha tayari ziko online, unaweza kuweka URLs za kurasa hapa chini, moja kwa kila mstari.</p>
+    <textarea id="episodePageUrls" placeholder="https://image1.jpg&#10;https://image2.jpg"></textarea>
+    <button onclick="saveEpisode()">Save Episode</button>
+    <button class="secondary" onclick="clearEpisodeForm()">Clear</button>
 
-<section id="comicsSection">
- <h2>Discover Comics 📚</h2>
- <input id="search" placeholder="Search comics..." oninput="loadComics()">
- <div class="grid" id="comicList">
-  Loading comics...
- </div>
-</section>
+    <hr>
+    <h3>Manage Comics and Episodes</h3>
+    <div id="adminContent"></div>
+    <hr>
+    <h3>Payment Requests</h3>
+    <div id="paymentRequests"></div>
+  </section>
 
-<section id="episodesSection" class="hidden">
- <button onclick="backToComics()">← Back to Comics</button>
- <h2 id="episodesHeading">Episodes</h2>
- <div id="episodeList"></div>
-</section>
-
-<section id="reader" class="hidden">
- <button onclick="backToEpisodes()">← Back to Episodes</button>
- <h2 id="readerTitle"></h2>
- <p id="pageCounter"></p>
- <img id="readerImage" class="page-image" alt="Comic page">
- <div class="row">
-  <button onclick="previousPage()">Previous</button>
-  <button onclick="nextPage()">Next</button>
- </div>
-</section>
-
-<section id="payment" class="hidden">
- <h2>🔒 Unlock Premium Episode</h2>
- <p>Price: <strong>500 TZS</strong></p>
- <p>Pay using M-Pesa to the account details provided by the SiramGo owner.</p>
- <p class="warning">Enter your M-Pesa transaction reference after payment.</p>
- <input id="transaction" placeholder="M-Pesa transaction reference">
- <button onclick="submitPayment()">Submit Payment</button>
- <button onclick="backToEpisodes()">Cancel</button>
-</section>
-
-<section id="library" class="hidden">
- <h2>My Library</h2>
- <div id="libraryContent"></div>
-</section>
-
-<section>
- <h2>About SiramGo</h2>
- <p class="muted">SiramGo is a home for original comic stories, creative imagination and unforgettable adventures.</p>
-</section>
-
+  <section class="about">
+    <h2>About SiramGo</h2>
+    <p class="muted">SiramGo is a home for original comic stories, creative imagination and unforgettable adventures.</p>
+  </section>
 </main>
-
 <footer>© 2026 SiramGo Comics. All rights reserved. ✨</footer>
 
 <script type="module">
-
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
- getFirestore,collection,addDoc,getDocs,doc,
- getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,
- query,where
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-/* YOUR FIREBASE PROJECT */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyASrltmUWeLtV2HVZw3ndXPM83Io1OIT88",
@@ -195,15 +169,13 @@ const firebaseConfig = {
   appId: "1:1048394661556:web:12ad0194d20e394ea5a1e1",
   measurementId: "G-89D55812JL"
 };
- 
 
-/* CLOUDINARY SETTINGS */
-
+// Weka Cloudinary unsigned upload preset yako hapa. Bila preset, tumia image URL.
 const CLOUDINARY_NAME = "tvucuxmt";
+const CLOUDINARY_PRESET = "WEKA_UNSIGNED_UPLOAD_PRESET_HAPA";
 
-/* REPLACE THIS WITH YOUR UNSIGNED UPLOAD PRESET */
-const CLOUDINARY_PRESET = "YOUR_UNSIGNED_UPLOAD_PRESET";
-
+// Admin email + Firestore admins/{UID} document lazima vyote vilingane.
+const ADMIN_EMAIL = "raragem604@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -215,583 +187,361 @@ let currentPages = [];
 let currentPage = 0;
 
 const $ = id => document.getElementById(id);
-
-function esc(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- })[c]);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showMessage(message) {
+  $("message").textContent = message;
+  $("message").style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+  setTimeout(() => $("message").style.display = "none", 6500);
 }
-
 window.showSection = id => {
- ["login","register","episodesSection","reader","payment","library"]
- .forEach(x=>$(x).classList.add("hidden"));
- $(id).classList.remove("hidden");
+  ["login","register","episodesSection","reader","payment","library"].forEach(x => $(x).classList.add("hidden"));
+  if (id === "discover") $("discover").scrollIntoView({behavior:"smooth"});
+  else { $(id).classList.remove("hidden"); $(id).scrollIntoView({behavior:"smooth"}); }
 };
 
-function showMessage(message){
- alert(message);
-}
-let isAdminUser = false;
-async function isAdmin(){
- if(!auth.currentUser) return false;
- const result = await getDoc(doc(db,"admins",auth.currentUser.uid));
- return result.exists();
+async function isAdmin() {
+  const user = auth.currentUser;
+  if (!user || (user.email || "").toLowerCase() !== ADMIN_EMAIL) return false;
+  const adminDoc = await getDoc(doc(db, "admins", user.uid));
+  return adminDoc.exists() && adminDoc.data().role === "admin";
 }
 
-/* AUTHENTICATION */
-
-window.register = async()=>{
- const email=$("regEmail").value.trim();
- const password=$("regPass").value;
-
- if(!email || password.length<6)
- return showMessage("Enter a valid email and password of at least 6 characters.");
-
- try{
- await createUserWithEmailAndPassword(auth,email,password);
- showMessage("Account created successfully!");
- }catch(e){showMessage(e.message);}
+window.register = async () => {
+  const email = $("regEmail").value.trim();
+  const password = $("regPass").value;
+  if (!email || password.length < 6) return showMessage("Weka email sahihi na password yenye angalau herufi 6.");
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    showMessage("Akaunti imetengenezwa. Karibu SiramGo!");
+  } catch (e) { showMessage(e.message); }
 };
-
-window.login = async()=>{
- try{
- await signInWithEmailAndPassword(
-  auth,$("email").value.trim(),$("password").value
- );
- showMessage("Welcome to SiramGo!");
- }catch(e){showMessage(e.message);}
+window.login = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    showMessage("Welcome to SiramGo!");
+  } catch (e) { showMessage(e.message); }
 };
+window.logout = async () => { await signOut(auth); location.reload(); };
 
-window.logout = async()=>{
- await signOut(auth);
- location.reload();
-};
-
-onAuthStateChanged(auth,async user=>{
- $("account").classList.toggle("hidden",!user);
- $("login").classList.toggle("hidden",!!user);
- $("register").classList.toggle("hidden",!!user);
-
- if(user){
-  $("welcome").textContent="Logged in as "+user.email;
-  try{
-   isAdminUser=await isAdmin();
-   $("admin").classList.toggle("hidden",!isAdminUser);
-   if(isAdminUser){
-    await loadAdmin();
-    await loadPayments();
-   }
-  }catch(e){showMessage(e.message);}
- }else{
-  isAdminUser=false;
+onAuthStateChanged(auth, async user => {
+  $("account").classList.toggle("hidden", !user);
+  $("loginNav").classList.toggle("hidden", !!user);
+  $("registerNav").classList.toggle("hidden", !!user);
+  $("libraryNav").classList.toggle("hidden", !user);
+  $("logoutNav").classList.toggle("hidden", !user);
+  $("login").classList.add("hidden");
+  $("register").classList.add("hidden");
   $("admin").classList.add("hidden");
- }
+  isAdminUser = false;
+
+  if (user) {
+    $("welcome").textContent = "Logged in as " + user.email;
+    try {
+      isAdminUser = await isAdmin();
+      $("admin").classList.toggle("hidden", !isAdminUser);
+      $("adminStatus").textContent = isAdminUser ? "Admin access verified." : "Standard user account.";
+      if (isAdminUser) {
+        await loadAdmin();
+        await loadPayments();
+      }
+    } catch (e) {
+      $("adminStatus").textContent = "Admin check failed: " + e.message;
+      showMessage("Tatizo la ruhusa za Firestore wakati wa kukagua admin: " + e.message);
+    }
+  } else {
+    $("welcome").textContent = "";
+    $("adminStatus").textContent = "";
+  }
+  await loadComics();
 });
 
-/* IMAGE UPLOAD */
-
-async function uploadImage(file){
- if(!file) return "";
- if(CLOUDINARY_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET")
- throw new Error("Set your Cloudinary unsigned upload preset first.");
-
- const form=new FormData();
- form.append("file",file);
- form.append("upload_preset",CLOUDINARY_PRESET);
-
- const response=await fetch(
-  `https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`,
-  {method:"POST",body:form}
- );
- const data=await response.json();
-
- if(!response.ok) throw new Error(data.error?.message || "Image upload failed");
- return data.secure_url;
+async function uploadImage(file) {
+  if (!file) return "";
+  if (!CLOUDINARY_PRESET || CLOUDINARY_PRESET === "WEKA_UNSIGNED_UPLOAD_PRESET_HAPA")
+    throw new Error("Cloudinary preset haijawekwa. Weka preset au tumia image URL.");
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", CLOUDINARY_PRESET);
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`, {method:"POST", body:form});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error?.message || "Image upload failed");
+  return data.secure_url;
 }
 
-/* COMICS */
+window.loadComics = async () => {
+  try {
+    const result = await getDocs(collection(db, "comics"));
+    const search = ($("search").value || "").toLowerCase();
+    $("comicList").innerHTML = "";
+    result.forEach(d => {
+      const c = d.data();
+      const title = String(c.title || "");
+      const category = String(c.category || "");
+      if (!title.toLowerCase().includes(search) && !category.toLowerCase().includes(search)) return;
+      $("comicList").innerHTML += `<article class="card">
+        <img src="${esc(c.image || "")}" alt="${esc(title)}" onerror="this.style.display='none'">
+        <span class="tag">${esc(category)}</span><h3>${esc(title)}</h3>
+        <p>${esc(c.description || "")}</p>
+        <button onclick="openComic('${d.id}')">View Episodes</button>
+      </article>`;
+    });
+    if (!$("comicList").innerHTML) $("comicList").innerHTML = "<p>Hakuna comic iliyopatikana.</p>";
+  } catch (e) {
+    $("comicList").textContent = "Imeshindikana kupakia comics: " + e.message;
+  }
+};
 
-window.loadComics=async()=>{
- try{
-  const result=await getDocs(collection(db,"comics"));
-  const search=$("search").value.toLowerCase();
-  $("comicList").innerHTML="";
+window.openComic = async id => {
+  try {
+    selectedComic = id;
+    const comic = await getDoc(doc(db, "comics", id));
+    if (!comic.exists()) return showMessage("Comic haijapatikana.");
+    $("episodesHeading").textContent = comic.data().title || "Episodes";
+    $("episodesSection").classList.remove("hidden");
+    $("reader").classList.add("hidden");
+    $("payment").classList.add("hidden");
+    $("library").classList.add("hidden");
+    const result = await getDocs(collection(db, "comics", id, "episodes"));
+    $("episodeList").innerHTML = "";
+    result.forEach(d => {
+      const e = d.data();
+      $("episodeList").innerHTML += `<article class="episode">
+        <h3>${esc(e.title || "Episode")}</h3>
+        <p class="${e.isFree ? "tag" : "muted"}">${e.isFree ? "FREE" : "🔒 PREMIUM - 500 TZS"}</p>
+        <button onclick="readEpisode('${id}','${d.id}')">${e.isFree ? "Read Episode" : "Unlock Episode"}</button>
+      </article>`;
+    });
+    if (!$("episodeList").innerHTML) $("episodeList").innerHTML = "<p>Hakuna episodes bado.</p>";
+    $("episodesSection").scrollIntoView({behavior:"smooth"});
+  } catch (e) { showMessage(e.message); }
+};
+window.backToComics = () => {
+  $("episodesSection").classList.add("hidden"); $("reader").classList.add("hidden"); $("payment").classList.add("hidden");
+  $("discover").scrollIntoView({behavior:"smooth"});
+};
+window.backToEpisodes = () => {
+  $("reader").classList.add("hidden"); $("payment").classList.add("hidden"); $("episodesSection").classList.remove("hidden");
+};
+window.readEpisode = async (comicId, episodeId) => {
+  if (!auth.currentUser) { showMessage("Login kwanza ili kusoma."); return showSection("login"); }
+  try {
+    const ref = doc(db, "comics", comicId, "episodes", episodeId);
+    const result = await getDoc(ref);
+    if (!result.exists()) return showMessage("Episode haijapatikana.");
+    const data = result.data();
+    if (!data.isFree) {
+      const purchase = await getDoc(doc(db, "users", auth.currentUser.uid, "purchases", comicId + "_" + episodeId));
+      if (!purchase.exists() || purchase.data().status !== "approved") {
+        selectedComic = comicId; selectedEpisode = episodeId;
+        $("payment").classList.remove("hidden"); $("episodesSection").classList.add("hidden");
+        $("payment").scrollIntoView({behavior:"smooth"}); return;
+      }
+    }
+    currentPages = Array.isArray(data.pages) ? data.pages : (data.image ? [data.image] : []);
+    if (!currentPages.length) return showMessage("Episode hii bado haina kurasa.");
+    currentPage = 0;
+    $("readerTitle").textContent = data.title || "Episode";
+    $("reader").classList.remove("hidden"); $("episodesSection").classList.add("hidden");
+    $("payment").classList.add("hidden"); displayPage();
+    $("reader").scrollIntoView({behavior:"smooth"});
+  } catch (e) { showMessage(e.message); }
+};
+function displayPage() {
+  $("readerImage").src = currentPages[currentPage];
+  $("pageCounter").textContent = `Page ${currentPage + 1} of ${currentPages.length}`;
+}
+window.nextPage = () => { if (currentPage < currentPages.length - 1) { currentPage++; displayPage(); } };
+window.previousPage = () => { if (currentPage > 0) { currentPage--; displayPage(); } };
 
-  result.forEach(d=>{
-   const c=d.data();
-   const title=String(c.title||"");
-   const category=String(c.category||"");
-   if(!title.toLowerCase().includes(search) &&
-      !category.toLowerCase().includes(search)) return;
+window.submitPayment = async () => {
+  if (!auth.currentUser) return showMessage("Login kwanza.");
+  const transaction = $("transaction").value.trim();
+  if (!transaction) return showMessage("Weka namba ya muamala.");
+  if (!selectedComic || !selectedEpisode) return showMessage("Chagua episode kwanza.");
+  try {
+    await addDoc(collection(db, "paymentRequests"), {
+      userId: auth.currentUser.uid, userEmail: auth.currentUser.email,
+      comicId: selectedComic, episodeId: selectedEpisode, amount: 500,
+      transaction, status: "pending", createdAt: serverTimestamp()
+    });
+    $("transaction").value = "";
+    showMessage("Ombi la malipo limetumwa. Subiri admin athibitishe.");
+    $("payment").classList.add("hidden"); $("episodesSection").classList.remove("hidden");
+  } catch (e) { showMessage(e.message); }
+};
 
-   $("comicList").innerHTML+=`
-    <div class="card">
-     <img src="${esc(c.image)}" alt="${esc(title)}">
-     <div class="card-content">
-      <span class="tag">${esc(category)}</span>
-      <h3>${esc(title)}</h3>
-      <p>${esc(c.description)}</p>
-      <button onclick="openComic('${d.id}')">View Episodes</button>
-     </div>
-    </div>`;
+window.saveComic = async () => {
+  if (!await isAdmin()) return showMessage("Admin pekee ndiye anayeruhusiwa.");
+  const title = $("comicTitle").value.trim();
+  const category = $("comicCategory").value.trim();
+  const description = $("comicDescription").value.trim();
+  if (!title) return showMessage("Weka jina la comic.");
+  try {
+    let image = $("comicImageUrl").value.trim();
+    const file = $("comicCover").files[0];
+    if (file) image = await uploadImage(file);
+    const id = $("comicId").value;
+    const data = {title, category, description, updatedAt:serverTimestamp()};
+    if (image) data.image = image;
+    if (id) await updateDoc(doc(db, "comics", id), data);
+    else {
+      if (!image) return showMessage("Weka cover image URL au upload picha.");
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "comics"), data);
+    }
+    showMessage("Comic imehifadhiwa!");
+    clearComicForm(); await loadComics(); await loadAdmin();
+  } catch (e) { showMessage(e.message); }
+};
+window.clearComicForm = () => {
+  ["comicId","comicTitle","comicCategory","comicDescription","comicImageUrl","comicCover"].forEach(id => $(id).value = "");
+};
+window.saveEpisode = async () => {
+  if (!await isAdmin()) return showMessage("Admin pekee ndiye anayeruhusiwa.");
+  const comicId = $("episodeComic").value;
+  const title = $("episodeTitle").value.trim();
+  const isFree = $("episodeType").value === "true";
+  const files = Array.from($("episodePages").files || []);
+  const id = $("episodeId").value;
+  if (!comicId || !title) return showMessage("Chagua comic na weka jina la episode.");
+  try {
+    let pages = $("episodePageUrls").value.split(/\n/).map(x => x.trim()).filter(Boolean);
+    if (files.length) {
+      pages = [];
+      for (const file of files) pages.push(await uploadImage(file));
+    } else if (!pages.length && id) {
+      const old = await getDoc(doc(db, "comics", comicId, "episodes", id));
+      if (old.exists()) pages = old.data().pages || (old.data().image ? [old.data().image] : []);
+    }
+    if (!pages.length) return showMessage("Weka URL za kurasa au upload picha angalau moja.");
+    const data = {title, isFree, pages, updatedAt:serverTimestamp()};
+    if (id) await updateDoc(doc(db, "comics", comicId, "episodes", id), data);
+    else { data.createdAt = serverTimestamp(); await addDoc(collection(db, "comics", comicId, "episodes"), data); }
+    showMessage("Episode imehifadhiwa!");
+    clearEpisodeForm(); await loadAdmin(); await openComic(comicId);
+  } catch (e) { showMessage(e.message); }
+};
+window.clearEpisodeForm = () => {
+  $("episodeId").value = ""; $("episodeTitle").value = ""; $("episodePages").value = ""; $("episodePageUrls").value = ""; $("episodeType").value = "true";
+};
+
+window.loadAdmin = async () => {
+  if (!await isAdmin()) return;
+  const comics = await getDocs(collection(db, "comics"));
+  $("episodeComic").innerHTML = "";
+  $("adminContent").innerHTML = "";
+  comics.forEach(d => {
+    const c = d.data();
+    $("episodeComic").innerHTML += `<option value="${d.id}">${esc(c.title)}</option>`;
+    $("adminContent").innerHTML += `<div class="status">
+      <strong>${esc(c.title)}</strong><br>
+      <button onclick="editComic('${d.id}')">Edit</button>
+      <button class="danger" onclick="deleteComic('${d.id}')">Delete</button>
+      <button class="secondary" onclick="manageEpisodes('${d.id}')">Manage Episodes</button>
+      <div id="manage_${d.id}"></div></div>`;
   });
-
-  if(!$("comicList").innerHTML)
-   $("comicList").innerHTML="<p>No comics found yet.</p>";
-
- }catch(e){
-  $("comicList").textContent="Unable to load comics: "+e.message;
- }
+  if (!comics.size) $("adminContent").innerHTML = "<p>No comics yet.</p>";
+};
+window.editComic = async id => {
+  const d = await getDoc(doc(db, "comics", id)); if (!d.exists()) return;
+  const c = d.data();
+  $("comicId").value = id; $("comicTitle").value = c.title || "";
+  $("comicCategory").value = c.category || ""; $("comicDescription").value = c.description || "";
+  $("comicImageUrl").value = c.image || ""; $("admin").scrollIntoView({behavior:"smooth"});
+};
+window.deleteComic = async id => {
+  if (!await isAdmin()) return;
+  if (!confirm("Una uhakika unataka kufuta comic hii na episodes zake?")) return;
+  try {
+    const episodes = await getDocs(collection(db, "comics", id, "episodes"));
+    for (const e of episodes.docs) await deleteDoc(e.ref);
+    await deleteDoc(doc(db, "comics", id));
+    showMessage("Comic imefutwa."); await loadAdmin(); await loadComics();
+  } catch (e) { showMessage(e.message); }
+};
+window.manageEpisodes = async id => {
+  const result = await getDocs(collection(db, "comics", id, "episodes"));
+  const target = $("manage_" + id); target.innerHTML = "";
+  result.forEach(d => {
+    const e = d.data();
+    target.innerHTML += `<div class="status">${esc(e.title)} — ${e.isFree ? "FREE" : "PREMIUM"}
+      <button onclick="editEpisode('${id}','${d.id}')">Edit</button>
+      <button class="danger" onclick="deleteEpisode('${id}','${d.id}')">Delete</button></div>`;
+  });
+  if (!result.size) target.innerHTML = "<p>No episodes.</p>";
+};
+window.editEpisode = async (comicId, episodeId) => {
+  const d = await getDoc(doc(db, "comics", comicId, "episodes", episodeId)); if (!d.exists()) return;
+  const e = d.data();
+  $("episodeComic").value = comicId; $("episodeId").value = episodeId;
+  $("episodeTitle").value = e.title || ""; $("episodeType").value = String(!!e.isFree);
+  $("episodePageUrls").value = (e.pages || (e.image ? [e.image] : [])).join("\n");
+  $("episodePages").value = ""; $("admin").scrollIntoView({behavior:"smooth"});
+};
+window.deleteEpisode = async (comicId, episodeId) => {
+  if (!await isAdmin()) return;
+  if (!confirm("Delete this episode?")) return;
+  try { await deleteDoc(doc(db, "comics", comicId, "episodes", episodeId)); showMessage("Episode deleted."); await loadAdmin(); }
+  catch (e) { showMessage(e.message); }
 };
 
-window.openComic=async id=>{
- selectedComic=id;
- const comic=await getDoc(doc(db,"comics",id));
- if(!comic.exists()) return showMessage("Comic not found.");
-
- $("episodesHeading").textContent=comic.data().title;
- $("episodesSection").classList.remove("hidden");
- $("reader").classList.add("hidden");
- $("payment").classList.add("hidden");
- $("library").classList.add("hidden");
-
- const result=await getDocs(collection(db,"comics",id,"episodes"));
- $("episodeList").innerHTML="";
-
- result.forEach(d=>{
-  const e=d.data();
-  $("episodeList").innerHTML+=`
-   <div class="episode">
-    <h3>${esc(e.title)}</h3>
-    <p class="${e.isFree?"success":"warning"}">
-     ${e.isFree?"FREE":"🔒 PREMIUM - 500 TZS"}
-    </p>
-    <button onclick="readEpisode('${id}','${d.id}')">
-     ${e.isFree?"Read Episode":"Unlock Episode"}
-    </button>
-   </div>`;
- });
-
- if(!$("episodeList").innerHTML)
-  $("episodeList").innerHTML="<p>No episodes available yet.</p>";
-};
-
-window.backToComics=()=>{
- $("episodesSection").classList.add("hidden");
- $("reader").classList.add("hidden");
- $("payment").classList.add("hidden");
-};
-
-window.backToEpisodes=()=>{
- $("reader").classList.add("hidden");
- $("payment").classList.add("hidden");
- $("episodesSection").classList.remove("hidden");
-};
-
-/* READER AND PURCHASE ACCESS */
-
-window.readEpisode=async(comicId,episodeId)=>{
- if(!auth.currentUser)
- return showMessage("Please login before reading.");
-
- try{
-  const ref=doc(db,"comics",comicId,"episodes",episodeId);
-  const result=await getDoc(ref);
-  if(!result.exists()) return showMessage("Episode not found.");
-
-  const data=result.data();
-
-  if(!data.isFree){
-   const purchase=await getDoc(doc(
-    db,"users",auth.currentUser.uid,
-    "purchases",comicId+"_"+episodeId
-   ));
-
-   if(!purchase.exists() || purchase.data().status!=="approved"){
-    selectedComic=comicId;
-    selectedEpisode=episodeId;
-    $("payment").classList.remove("hidden");
-    $("episodesSection").classList.add("hidden");
-    return;
-   }
+window.loadPayments = async () => {
+  if (!await isAdmin()) return;
+  const result = await getDocs(query(collection(db, "paymentRequests"), where("status", "==", "pending")));
+  $("paymentRequests").innerHTML = "";
+  for (const d of result.docs) {
+    const p = d.data();
+    $("paymentRequests").innerHTML += `<div class="status">
+      <p>Email: ${esc(p.userEmail)}</p><p>Transaction: ${esc(p.transaction)}</p>
+      <p>Amount: ${esc(p.amount)} TZS</p>
+      <button onclick="approvePayment('${d.id}')">Approve</button>
+      <button class="danger" onclick="rejectPayment('${d.id}')">Reject</button></div>`;
   }
-
-  currentPages=data.pages||[];
-  if(!currentPages.length)
-   return showMessage("This episode has no uploaded pages yet.");
-
-  currentPage=0;
-  $("readerTitle").textContent=data.title;
-  $("reader").classList.remove("hidden");
-  $("episodesSection").classList.add("hidden");
-  $("payment").classList.add("hidden");
-  displayPage();
-
- }catch(e){showMessage(e.message);}
+  if (!result.size) $("paymentRequests").innerHTML = "<p>No pending payments.</p>";
+};
+window.approvePayment = async id => {
+  if (!await isAdmin() || !confirm("Je, umethibitisha muamala huu wa M-Pesa?")) return;
+  try {
+    const payment = await getDoc(doc(db, "paymentRequests", id)); if (!payment.exists()) return;
+    const p = payment.data();
+    await setDoc(doc(db, "users", p.userId, "purchases", p.comicId + "_" + p.episodeId), {
+      comicId:p.comicId, episodeId:p.episodeId, status:"approved", approvedAt:serverTimestamp()
+    });
+    await updateDoc(doc(db, "paymentRequests", id), {status:"approved", approvedAt:serverTimestamp()});
+    showMessage("Malipo yameidhinishwa!"); await loadPayments();
+  } catch (e) { showMessage(e.message); }
+};
+window.rejectPayment = async id => {
+  if (!await isAdmin() || !confirm("Reject this payment request?")) return;
+  try {
+    await updateDoc(doc(db, "paymentRequests", id), {status:"rejected", reviewedAt:serverTimestamp()});
+    showMessage("Malipo yamekataliwa."); await loadPayments();
+  } catch (e) { showMessage(e.message); }
 };
 
-function displayPage(){
- $("readerImage").src=currentPages[currentPage];
- $("pageCounter").textContent=
- `Page ${currentPage+1} of ${currentPages.length}`;
-}
-
-window.nextPage=()=>{
- if(currentPage<currentPages.length-1){
-  currentPage++;
-  displayPage();
- }
-};
-
-window.previousPage=()=>{
- if(currentPage>0){
-  currentPage--;
-  displayPage();
- }
-};
-
-/* PAYMENT REQUEST */
-
-window.submitPayment=async()=>{
- if(!auth.currentUser) return showMessage("Login first.");
-
- const transaction=$("transaction").value.trim();
- if(!transaction) return showMessage("Enter your transaction reference.");
-
- if(!selectedComic||!selectedEpisode)
- return showMessage("Select an episode first.");
-
- try{
- await addDoc(collection(db,"paymentRequests"),{
-  userId:auth.currentUser.uid,
-  userEmail:auth.currentUser.email,
-  comicId:selectedComic,
-  episodeId:selectedEpisode,
-  amount:500,
-  transaction:transaction,
-  status:"pending",
-  createdAt:serverTimestamp()
- });
-
- $("transaction").value="";
- showMessage("Payment request submitted. Wait for admin verification.");
- $("payment").classList.add("hidden");
- $("episodesSection").classList.remove("hidden");
-
- }catch(e){showMessage(e.message);}
-};
-
-/* ADMIN: SAVE COMIC */
-
-window.saveComic=async()=>{
- if(!await isAdmin()) return showMessage("Admin only.");
-
- const title=$("comicTitle").value.trim();
- const category=$("comicCategory").value.trim();
- const description=$("comicDescription").value.trim();
- const file=$("comicCover").files[0];
-
- if(!title) return showMessage("Enter comic title.");
-
- try{
- let image="";
-
- if(file) image=await uploadImage(file);
-
- const id=$("comicId").value;
- const data={
-  title,category,description,
-  updatedAt:serverTimestamp()
- };
-
- if(image) data.image=image;
-
- if(id){
-  await updateDoc(doc(db,"comics",id),data);
- }else{
-  if(!image) return showMessage("Upload a cover image.");
-  data.createdAt=serverTimestamp();
-  await addDoc(collection(db,"comics"),data);
- }
-
- showMessage("Comic saved successfully!");
- clearComicForm();
- await loadComics();
- await loadAdmin();
-
- }catch(e){showMessage(e.message);}
-};
-
-window.clearComicForm=()=>{
- ["comicId","comicTitle","comicCategory","comicDescription","comicCover"]
- .forEach(id=>$(id).value="");
-};
-
-/* ADMIN: SAVE EPISODE */
-
-window.saveEpisode=async()=>{
- if(!await isAdmin()) return showMessage("Admin only.");
-
- const comicId=$("episodeComic").value;
- const title=$("episodeTitle").value.trim();
- const isFree=$("episodeType").value==="true";
- const files=Array.from($("episodePages").files);
- const id=$("episodeId").value;
-
- if(!comicId||!title)
- return showMessage("Choose a comic and enter an episode title.");
-
- try{
- let pages=[];
-
- if(files.length){
-  for(const file of files){
-   const url=await uploadImage(file);
-   pages.push(url);
+window.showMyLibrary = async () => {
+  if (!auth.currentUser) return showMessage("Login kwanza.");
+  ["episodesSection","reader","payment"].forEach(x => $(x).classList.add("hidden"));
+  $("library").classList.remove("hidden");
+  const result = await getDocs(collection(db, "users", auth.currentUser.uid, "purchases"));
+  $("libraryContent").innerHTML = "";
+  for (const d of result.docs) {
+    const p = d.data(); if (p.status !== "approved") continue;
+    const comic = await getDoc(doc(db, "comics", p.comicId));
+    const episode = await getDoc(doc(db, "comics", p.comicId, "episodes", p.episodeId));
+    if (comic.exists() && episode.exists()) {
+      $("libraryContent").innerHTML += `<div class="episode"><h3>${esc(comic.data().title)}</h3>
+        <p>${esc(episode.data().title)}</p>
+        <button onclick="openComic('${p.comicId}')">Open Comic</button>
+        <button onclick="readEpisode('${p.comicId}','${p.episodeId}')">Read Episode</button></div>`;
+    }
   }
- }else if(id){
-  const old=await getDoc(doc(db,"comics",comicId,"episodes",id));
-  if(old.exists()) pages=old.data().pages||[];
- }
-
- if(!pages.length)
- return showMessage("Upload at least one episode page.");
-
- const data={
-  title,isFree,pages,
-  updatedAt:serverTimestamp()
- };
-
- if(id){
-  await updateDoc(doc(db,"comics",comicId,"episodes",id),data);
- }else{
-  data.createdAt=serverTimestamp();
-  await addDoc(collection(db,"comics",comicId,"episodes"),data);
- }
-
- showMessage("Episode saved!");
- clearEpisodeForm();
- await loadAdmin();
- await openComic(comicId);
-
- }catch(e){showMessage(e.message);}
-};
-
-window.clearEpisodeForm=()=>{
- $("episodeId").value="";
- $("episodeTitle").value="";
- $("episodePages").value="";
- $("episodeType").value="true";
-};
-
-/* ADMIN MANAGEMENT */
-
-window.loadAdmin=async()=>{
- if(!await isAdmin()) return;
-
- const comics=await getDocs(collection(db,"comics"));
- $("episodeComic").innerHTML="";
- $("adminContent").innerHTML="";
-
- comics.forEach(d=>{
-  const c=d.data();
-  $("episodeComic").innerHTML+=
-   `<option value="${d.id}">${esc(c.title)}</option>`;
-
-  $("adminContent").innerHTML+=`
-   <div class="episode">
-    <h3>${esc(c.title)}</h3>
-    <button onclick="editComic('${d.id}')">Edit</button>
-    <button class="danger" onclick="deleteComic('${d.id}')">Delete</button>
-    <button onclick="manageEpisodes('${d.id}')">Manage Episodes</button>
-    <div id="manage_${d.id}"></div>
-   </div>`;
- });
-};
-
-window.editComic=async id=>{
- const d=await getDoc(doc(db,"comics",id));
- if(!d.exists()) return;
- const c=d.data();
-
- $("comicId").value=id;
- $("comicTitle").value=c.title||"";
- $("comicCategory").value=c.category||"";
- $("comicDescription").value=c.description||"";
- window.scrollTo(0,0);
-};
-
-window.deleteComic=async id=>{
- if(!await isAdmin()) return;
- if(!confirm("Delete this comic and all its episodes?")) return;
-
- try{
- const episodes=await getDocs(collection(db,"comics",id,"episodes"));
- for(const e of episodes.docs) await deleteDoc(e.ref);
-
- await deleteDoc(doc(db,"comics",id));
- showMessage("Comic deleted.");
- await loadAdmin();
- await loadComics();
- }catch(e){showMessage(e.message);}
-};
-
-window.manageEpisodes=async id=>{
- const result=await getDocs(collection(db,"comics",id,"episodes"));
- const target=$("manage_"+id);
- target.innerHTML="";
-
- result.forEach(d=>{
-  const e=d.data();
-  target.innerHTML+=`
-   <div class="status">
-    ${esc(e.title)} — ${e.isFree?"FREE":"PREMIUM"}
-    <br>
-    <button onclick="editEpisode('${id}','${d.id}')">Edit</button>
-    <button class="danger" onclick="deleteEpisode('${id}','${d.id}')">Delete</button>
-   </div>`;
- });
-};
-
-window.editEpisode=async(comicId,episodeId)=>{
- const d=await getDoc(doc(db,"comics",comicId,"episodes",episodeId));
- if(!d.exists()) return;
- const e=d.data();
-
- $("episodeComic").value=comicId;
- $("episodeId").value=episodeId;
- $("episodeTitle").value=e.title||"";
- $("episodeType").value=String(!!e.isFree);
- $("episodePages").value="";
- window.scrollTo(0,0);
-};
-
-window.deleteEpisode=async(comicId,episodeId)=>{
- if(!await isAdmin()) return;
- if(!confirm("Delete this episode?")) return;
-
- try{
- await deleteDoc(doc(db,"comics",comicId,"episodes",episodeId));
- showMessage("Episode deleted.");
- await loadAdmin();
- }catch(e){showMessage(e.message);}
-};
-
-/* ADMIN: APPROVE PAYMENT */
-
-window.loadPayments=async()=>{
- if(!await isAdmin()) return;
-
- const result=await getDocs(query(
-  collection(db,"paymentRequests"),
-  where("status","==","pending")
- ));
-
- $("paymentRequests").innerHTML="";
-
- for(const d of result.docs){
-  const p=d.data();
-  $("paymentRequests").innerHTML+=`
-   <div class="episode">
-    <p>Email: ${esc(p.userEmail)}</p>
-    <p>Transaction: ${esc(p.transaction)}</p>
-    <p>Amount: ${esc(p.amount)} TZS</p>
-    <p>Status: ${esc(p.status)}</p>
-    <button onclick="approvePayment('${d.id}')">Approve</button>
-    <button class="danger" onclick="rejectPayment('${d.id}')">Reject</button>
-   </div>`;
- }
-
- if(!$("paymentRequests").innerHTML)
- $("paymentRequests").innerHTML="<p>No pending payments.</p>";
-};
-
-window.approvePayment=async id=>{
- if(!await isAdmin()) return;
- if(!confirm("Have you verified this M-Pesa payment?")) return;
-
- try{
- const payment=await getDoc(doc(db,"paymentRequests",id));
- if(!payment.exists()) return;
-
- const p=payment.data();
-
- await setDoc(doc(
-  db,"users",p.userId,"purchases",p.comicId+"_"+p.episodeId
- ),{
-  comicId:p.comicId,
-  episodeId:p.episodeId,
-  status:"approved",
-  approvedAt:serverTimestamp()
- });
-
- await updateDoc(doc(db,"paymentRequests",id),{
-  status:"approved",
-  approvedAt:serverTimestamp()
- });
-
- showMessage("Payment approved!");
- await loadPayments();
-
- }catch(e){showMessage(e.message);}
-};
-
-window.rejectPayment=async id=>{
- if(!await isAdmin()) return;
- if(!confirm("Reject this payment request?")) return;
-
- try{
- await updateDoc(doc(db,"paymentRequests",id),{
-  status:"rejected",
-  reviewedAt:serverTimestamp()
- });
- await loadPayments();
- showMessage("Payment rejected.");
- }catch(e){showMessage(e.message);}
-};
-
-/* USER LIBRARY */
-
-window.showMyLibrary=async()=>{
- if(!auth.currentUser) return showMessage("Login first.");
-
- $("library").classList.remove("hidden");
- $("episodesSection").classList.add("hidden");
- $("reader").classList.add("hidden");
-
- const result=await getDocs(collection(
-  db,"users",auth.currentUser.uid,"purchases"
- ));
-
- $("libraryContent").innerHTML="";
-
- for(const d of result.docs){
-  const p=d.data();
-  if(p.status!=="approved") continue;
-
-  const comic=await getDoc(doc(db,"comics",p.comicId));
-  const episode=await getDoc(doc(
-   db,"comics",p.comicId,"episodes",p.episodeId
-  ));
-
-  if(comic.exists()&&episode.exists()){
-   $("libraryContent").innerHTML+=`
-    <div class="episode">
-     <h3>${esc(comic.data().title)}</h3>
-     <p>${esc(episode.data().title)}</p>
-     <button onclick="openComic('${p.comicId}')">Open Comic</button>
-     <button onclick="readEpisode('${p.comicId}','${p.episodeId}')">Read Episode</button>
-    </div>`;
-  }
- }
-
- if(!$("libraryContent").innerHTML)
- $("libraryContent").innerHTML="<p>You have no purchased episodes yet.</p>";
+  if (!$("libraryContent").innerHTML) $("libraryContent").innerHTML = "<p>Huna episodes ulizonunua bado.</p>";
+  $("library").scrollIntoView({behavior:"smooth"});
 };
 
 loadComics();
-
 </script>
 </body>
 </html>
