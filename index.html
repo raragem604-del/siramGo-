@@ -1,659 +1,796 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SiramGo Comics</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10101a;color:white;font-family:Arial}
-header{background:#21152f;padding:18px;display:flex;justify-content:space-between;align-items:center}
-h1{color:#ffb347;margin:0}
-button{background:#ffb347;color:#17101d;border:0;padding:11px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
-input{padding:12px;width:100%;margin:8px 0;border-radius:6px;border:1px solid #777}
-main{padding:20px;max-width:950px;margin:auto}
-section{background:#201b2b;padding:18px;border-radius:12px;margin:15px 0}
-.hidden{display:none}
-.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
-.comic{background:#30253e;padding:15px;border-radius:10px}
-.comic img{width:100%;height:180px;object-fit:cover;border-radius:8px}
-small{color:#ffb347}
+body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
+header{background:#21152f;padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:bold;color:#ffb347}
+button{background:#a65cff;color:white;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{opacity:.85}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#292137;color:white;border:1px solid #59466d;border-radius:7px}
+main{max-width:1050px;margin:auto;padding:16px}
+section{background:#211a30;padding:18px;border-radius:12px;margin:18px 0}
+h2{color:#ffb347}
+.hidden{display:none!important}
+.hero{padding:35px 20px;background:linear-gradient(135deg,#32164e,#753b91);border-radius:12px;text-align:center}
+.hero h1{font-size:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.card{background:#30253e;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:190px;object-fit:cover}
+.card-content{padding:12px}
+.card p{color:#cfc2dc;font-size:13px}
+.muted{color:#c7b9d6}
+.tag{color:#ffb347;font-size:12px}
+.episode{background:#30253e;padding:13px;border-radius:8px;margin:10px 0}
+.page-image{width:100%;max-width:650px;display:block;margin:12px auto;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+footer{text-align:center;padding:25px;color:#aaa}
+#reader{text-align:center}
+#reader img{max-height:75vh;object-fit:contain}
+.status{padding:8px;border-radius:6px;background:#342743;margin:8px 0}
+.danger{background:#b83250}
+.success{color:#65e6a0}
+.warning{color:#ffcf70}
+button:disabled{opacity:.5}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>📚 SiramGo</h1>
-<button onclick="show('login')">Login</button>
+ <div class="logo">✦ SiramGo</div>
+ <div class="row">
+  <button onclick="showSection('login')">Login</button>
+  <button onclick="showSection('register')">Sign Up</button>
+ </div>
 </header>
 
 <main>
-<h2>Discover Amazing Comics</h2>
-<p>Read stories. Discover adventures. Enjoy SiramGo.</p>
 
-<section id="register">
-<h2>Create Account</h2>
-<input id="regEmail" type="email" placeholder="Your email">
-<input id="regPass" type="password" placeholder="Create password">
-<button onclick="register()">Sign Up</button>
+<div class="hero">
+ <h1>Stories Beyond Imagination ✨</h1>
+ <p>Discover romance, fantasy, mystery and adventure.</p>
+ <button onclick="document.getElementById('comicsSection').scrollIntoView()">Explore Comics</button>
+</div>
+
+<section id="account" class="hidden">
+ <h2>My Account</h2>
+ <p id="welcome"></p>
+ <button onclick="showMyLibrary()">My Library</button>
+ <button onclick="logout()">Logout</button>
+</section>
+
+<section id="register" class="hidden">
+ <h2>Create Account</h2>
+ <input id="regEmail" type="email" placeholder="Email">
+ <input id="regPass" type="password" placeholder="Password (at least 6 characters)">
+ <button onclick="register()">Create Account</button>
 </section>
 
 <section id="login" class="hidden">
-<h2>Login</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-</section>
-
-<section id="account" class="hidden">
-<h2>My Account</h2>
-<p id="welcome"></p>
-<button onclick="logout()">Logout</button>
-</section>
-
-<section>
-<h2>Our Comics</h2>
-<div class="comics" id="comicList">
-<p>Loading comics...</p>
-</div>
+ <h2>Login</h2>
+ <input id="email" type="email" placeholder="Email">
+ <input id="password" type="password" placeholder="Password">
+ <button onclick="login()">Login</button>
 </section>
 
 <section id="admin" class="hidden">
-<h2>👑 Admin Dashboard</h2>
-<h3>Add a comic</h3>
-<input id="comicTitle" placeholder="Comic title">
-<input id="comicImage" placeholder="Comic cover image URL">
-<button onclick="addComic()">Publish Comic</button>
-<h3>Manage Episodes</h3>
-<input id="episodeComic" placeholder="Comic ID">
-<input id="episodeTitle" placeholder="Episode title">
-<input id="episodeImage" placeholder="Episode image URL">
-<select id="episodeType">
-<option value="true">Free</option>
-<option value="false">Premium - 500 TZS</option>
-</select>
-<button onclick="addEpisode()">Add Episode</button>
-<div id="adminContent"></div>
+ <h2>👑 Admin Dashboard</h2>
+
+ <h3>Add / Edit Comic</h3>
+ <input id="comicId" type="hidden">
+ <input id="comicTitle" placeholder="Comic title">
+ <input id="comicCategory" placeholder="Category e.g. Romance">
+ <textarea id="comicDescription" placeholder="Comic description"></textarea>
+ <label>Comic cover image</label>
+ <input id="comicCover" type="file" accept="image/*">
+ <button onclick="saveComic()">Save Comic</button>
+ <button onclick="clearComicForm()">Clear Form</button>
+
+ <hr>
+
+ <h3>Add / Edit Episode</h3>
+ <select id="episodeComic"></select>
+ <input id="episodeId" type="hidden">
+ <input id="episodeTitle" placeholder="Episode title">
+ <select id="episodeType">
+  <option value="true">Free</option>
+  <option value="false">Premium - 500 TZS</option>
+ </select>
+ <label>Upload episode pages (you can select multiple images)</label>
+ <input id="episodePages" type="file" accept="image/*" multiple>
+ <p class="muted">When editing, leave the upload empty to keep existing pages.</p>
+ <button onclick="saveEpisode()">Save Episode</button>
+ <button onclick="clearEpisodeForm()">Clear Form</button>
+
+ <hr>
+ <h3>Manage Comics and Episodes</h3>
+ <div id="adminContent">Loading...</div>
+
+ <hr>
+ <h3>Payment Requests</h3>
+ <div id="paymentRequests">Loading...</div>
+</section>
+
+<section id="comicsSection">
+ <h2>Discover Comics 📚</h2>
+ <input id="search" placeholder="Search comics..." oninput="loadComics()">
+ <div class="grid" id="comicList">
+  Loading comics...
+ </div>
+</section>
+
+<section id="episodesSection" class="hidden">
+ <button onclick="backToComics()">← Back to Comics</button>
+ <h2 id="episodesHeading">Episodes</h2>
+ <div id="episodeList"></div>
+</section>
+
+<section id="reader" class="hidden">
+ <button onclick="backToEpisodes()">← Back to Episodes</button>
+ <h2 id="readerTitle"></h2>
+ <p id="pageCounter"></p>
+ <img id="readerImage" class="page-image" alt="Comic page">
+ <div class="row">
+  <button onclick="previousPage()">Previous</button>
+  <button onclick="nextPage()">Next</button>
+ </div>
 </section>
 
 <section id="payment" class="hidden">
-<h2>Premium Episode</h2>
-<p>Price: 500 TZS</p>
-<p>Pay through M-Pesa using the account details provided by the owner.</p>
-<input id="transaction" placeholder="M-Pesa transaction reference">
-<button onclick="submitPayment()">Submit Payment</button>
+ <h2>🔒 Unlock Premium Episode</h2>
+ <p>Price: <strong>500 TZS</strong></p>
+ <p>Pay using M-Pesa to the account details provided by the SiramGo owner.</p>
+ <p class="warning">Enter your M-Pesa transaction reference after payment.</p>
+ <input id="transaction" placeholder="M-Pesa transaction reference">
+ <button onclick="submitPayment()">Submit Payment</button>
+ <button onclick="backToEpisodes()">Cancel</button>
+</section>
+
+<section id="library" class="hidden">
+ <h2>My Library</h2>
+ <div id="libraryContent"></div>
+</section>
+
+<section>
+ <h2>About SiramGo</h2>
+ <p class="muted">SiramGo is a home for original comic stories, creative imagination and unforgettable adventures.</p>
 </section>
 
 </main>
 
-<script type="module">
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+<footer>© 2026 SiramGo Comics. All rights reserved. ✨</footer>
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyASrltmUWeLtV2HVZw3ndXPM83Io1OIT88",
-  authDomain: "siramgo-886b8.firebaseapp.com",
-  projectId: "siramgo-886b8",
-  storageBucket: "siramgo-886b8.firebasestorage.app",
-  messagingSenderId: "1048394661556",
-  appId: "1:1048394661556:web:12ad0194d20e394ea5a1e1",
-  measurementId: "G-89D55812JL"
-};import {
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
  getAuth,createUserWithEmailAndPassword,
  signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
  getFirestore,collection,addDoc,getDocs,doc,
- getDoc,serverTimestamp,query,where
+ getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,
+ query,where
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// PUT YOUR FIREBASE CONFIGURATION HERE
-const config={
- apiKey:"YOUR_API_KEY",
- authDomain:"YOUR_PROJECT.firebaseapp.com",
- projectId:"YOUR_PROJECT_ID",
- storageBucket:"YOUR_PROJECT.firebasestorage.app",
- messagingSenderId:"YOUR_SENDER_ID",
- appId:"YOUR_APP_ID"
+/* YOUR FIREBASE PROJECT */
+
+const firebaseConfig = {
+ apiKey: "AIzaSyASrltmUWeLtV2HVZw3ndXPM83Io1OIT88",
+ authDomain: "siramgo-886b8.firebaseapp.com",
+ projectId: "siramgo-886b8",
+ storageBucket: "siramgo-886b8.firebasestorage.app",
+ messagingSenderId: "1048394661556",
+ appId: "1:1048394661556:web:12ad0194d20e394ea5a1e1",
+ measurementId: "G-89D55812JL"
 };
 
-const app=initializeApp(config);
-const auth=getAuth(app);
-const db=getFirestore(app);
+/* CLOUDINARY SETTINGS */
 
-let selectedComic="";
-let selectedEpisode="";
+const CLOUDINARY_NAME = "tvucuxmt";
 
-window.show=(id)=>{
- document.getElementById(id).classList.remove("hidden");
-};
+/* REPLACE THIS WITH YOUR UNSIGNED UPLOAD PRESET */
+const CLOUDINARY_PRESET = "YOUR_UNSIGNED_UPLOAD_PRESET";
 
-async function isAdmin(){
- if(!auth.currentUser)return false;
- const a=await getDoc(doc(db,"admins",auth.currentUser.uid));
- return a.exists();
-}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-window.register=async()=>{
- try{
- await createUserWithEmailAndPassword(
- auth,regEmail.value,regPass.value
- );
- alert("Account created successfully!");
- }catch(e){alert(e.message)}
-};
+let isAdminUser = false;
+let selectedComic = "";
+let selectedEpisode = "";
+let currentPages = [];
+let currentPage = 0;
 
-window.login=async()=>{
- try{
- await signInWithEmailAndPassword(auth,email.value,password.value);
- alert("Welcome to SiramGo!");
- }catch(e){alert(e.message)}
-};
+const $ = id => document.getElementById(id);
 
-window.logout=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
- document.getElementById("account").classList.toggle("hidden",!user);
- document.getElementById("login").classList.toggle("hidden",!!user);
- document.getElementById("register").classList.toggle("hidden",!!user);
-
- if(user){
- welcome.textContent="Logged in as "+user.email;
- const adminUser=await isAdmin();
- document.getElementById("admin").classList.toggle("hidden",!adminUser);
- }
-});
-
-async function loadComics(){
- const result=await getDocs(collection(db,"comics"));
- comicList.innerHTML="";
- result.forEach(d=>{
- const c=d.data();
- comicList.innerHTML+=`
- <div class="comic">
- <img src="${escapeHTML(c.image)}" alt="Comic cover">
- <h3>${escapeHTML(c.title)}</h3>
- <button onclick="openComic('${d.id}')">View Episodes</button>
- </div>`;
- });
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
  })[c]);
 }
 
-window.addComic=async()=>{
- if(!await isAdmin())return alert("Admin only");
- await addDoc(collection(db,"comics"),{
- title:comicTitle.value,
- image:comicImage.value,
- createdAt:serverTimestamp()
- });
- alert("Comic published!");
- loadComics();
+window.showSection = id => {
+ ["login","register","episodesSection","reader","payment","library"]
+ .forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
 };
 
-window.openComic=async(id)=>{
- selectedComic=id;
- const result=await getDocs(collection(db,"comics",id,"episodes"));
- let html="<h3>Episodes</h3>";
- for(const d of result.docs){
- const e=d.data();
- html+=`<p>${escapeHTML(e.title)} - ${e.isFree?"FREE":"500 TZS"}
- <button onclick="readEpisode('${id}','${d.id}')">Read</button></p>`;
+function showMessage(message){
+ alert(message);
+}
+
+async function isAdmin(){
+ if(!auth.currentUser) return false;
+ const result = await getDoc(doc(db,"admins",auth.currentUser.uid));
+ return result.exists();
+}
+
+/* AUTHENTICATION */
+
+window.register = async()=>{
+ const email=$("regEmail").value.trim();
+ const password=$("regPass").value;
+
+ if(!email || password.length<6)
+ return showMessage("Enter a valid email and password of at least 6 characters.");
+
+ try{
+ await createUserWithEmailAndPassword(auth,email,password);
+ showMessage("Account created successfully!");
+ }catch(e){showMessage(e.message);}
+};
+
+window.login = async()=>{
+ try{
+ await signInWithEmailAndPassword(
+  auth,$("email").value.trim(),$("password").value
+ );
+ showMessage("Welcome to SiramGo!");
+ }catch(e){showMessage(e.message);}
+};
+
+window.logout = async()=>{
+ await signOut(auth);
+ location.reload();
+};
+
+onAuthStateChanged(auth,async user=>{
+ $("account").classList.toggle("hidden",!user);
+ $("login").classList.toggle("hidden",!!user);
+ $("register").classList.toggle("hidden",!!user);
+
+ if(user){
+  $("welcome").textContent="Logged in as "+user.email;
+  try{
+   isAdminUser=await isAdmin();
+   $("admin").classList.toggle("hidden",!isAdminUser);
+   if(isAdminUser){
+    await loadAdmin();
+    await loadPayments();
+   }
+  }catch(e){showMessage(e.message);}
+ }else{
+  isAdminUser=false;
+  $("admin").classList.add("hidden");
  }
- document.getElementById("adminContent").innerHTML=html;
- document.getElementById("admin").classList.remove("hidden");
+});
+
+/* IMAGE UPLOAD */
+
+async function uploadImage(file){
+ if(!file) return "";
+ if(CLOUDINARY_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET")
+ throw new Error("Set your Cloudinary unsigned upload preset first.");
+
+ const form=new FormData();
+ form.append("file",file);
+ form.append("upload_preset",CLOUDINARY_PRESET);
+
+ const response=await fetch(
+  `https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`,
+  {method:"POST",body:form}
+ );
+ const data=await response.json();
+
+ if(!response.ok) throw new Error(data.error?.message || "Image upload failed");
+ return data.secure_url;
+}
+
+/* COMICS */
+
+window.loadComics=async()=>{
+ try{
+  const result=await getDocs(collection(db,"comics"));
+  const search=$("search").value.toLowerCase();
+  $("comicList").innerHTML="";
+
+  result.forEach(d=>{
+   const c=d.data();
+   const title=String(c.title||"");
+   const category=String(c.category||"");
+   if(!title.toLowerCase().includes(search) &&
+      !category.toLowerCase().includes(search)) return;
+
+   $("comicList").innerHTML+=`
+    <div class="card">
+     <img src="${esc(c.image)}" alt="${esc(title)}">
+     <div class="card-content">
+      <span class="tag">${esc(category)}</span>
+      <h3>${esc(title)}</h3>
+      <p>${esc(c.description)}</p>
+      <button onclick="openComic('${d.id}')">View Episodes</button>
+     </div>
+    </div>`;
+  });
+
+  if(!$("comicList").innerHTML)
+   $("comicList").innerHTML="<p>No comics found yet.</p>";
+
+ }catch(e){
+  $("comicList").textContent="Unable to load comics: "+e.message;
+ }
 };
 
-window.addEpisode=async()=>{
- if(!await isAdmin())return alert("Admin only");
- await addDoc(collection(db,"comics",episodeComic.value,"episodes"),{
- title:episodeTitle.value,
- image:episodeImage.value,
- isFree:episodeType.value==="true",
- createdAt:serverTimestamp()
+window.openComic=async id=>{
+ selectedComic=id;
+ const comic=await getDoc(doc(db,"comics",id));
+ if(!comic.exists()) return showMessage("Comic not found.");
+
+ $("episodesHeading").textContent=comic.data().title;
+ $("episodesSection").classList.remove("hidden");
+ $("reader").classList.add("hidden");
+ $("payment").classList.add("hidden");
+ $("library").classList.add("hidden");
+
+ const result=await getDocs(collection(db,"comics",id,"episodes"));
+ $("episodeList").innerHTML="";
+
+ result.forEach(d=>{
+  const e=d.data();
+  $("episodeList").innerHTML+=`
+   <div class="episode">
+    <h3>${esc(e.title)}</h3>
+    <p class="${e.isFree?"success":"warning"}">
+     ${e.isFree?"FREE":"🔒 PREMIUM - 500 TZS"}
+    </p>
+    <button onclick="readEpisode('${id}','${d.id}')">
+     ${e.isFree?"Read Episode":"Unlock Episode"}
+    </button>
+   </div>`;
  });
- alert("Episode added!");
+
+ if(!$("episodeList").innerHTML)
+  $("episodeList").innerHTML="<p>No episodes available yet.</p>";
 };
+
+window.backToComics=()=>{
+ $("episodesSection").classList.add("hidden");
+ $("reader").classList.add("hidden");
+ $("payment").classList.add("hidden");
+};
+
+window.backToEpisodes=()=>{
+ $("reader").classList.add("hidden");
+ $("payment").classList.add("hidden");
+ $("episodesSection").classList.remove("hidden");
+};
+
+/* READER AND PURCHASE ACCESS */
 
 window.readEpisode=async(comicId,episodeId)=>{
- if(!auth.currentUser)return alert("Please login first");
- const e=await getDoc(doc(db,"comics",comicId,"episodes",episodeId));
- if(!e.exists())return alert("Episode not found");
- const data=e.data();
+ if(!auth.currentUser)
+ return showMessage("Please login before reading.");
 
- if(!data.isFree){
- const purchase=await getDoc(doc(db,"users",auth.currentUser.uid,
- "purchases",comicId+"_"+episodeId));
- if(!purchase.exists()||purchase.data().status!=="approved"){
- selectedComic=comicId;
- selectedEpisode=episodeId;
- document.getElementById("payment").classList.remove("hidden");
- return;
- }
- }
+ try{
+  const ref=doc(db,"comics",comicId,"episodes",episodeId);
+  const result=await getDoc(ref);
+  if(!result.exists()) return showMessage("Episode not found.");
 
- alert("Episode image: "+data.image);
+  const data=result.data();
+
+  if(!data.isFree){
+   const purchase=await getDoc(doc(
+    db,"users",auth.currentUser.uid,
+    "purchases",comicId+"_"+episodeId
+   ));
+
+   if(!purchase.exists() || purchase.data().status!=="approved"){
+    selectedComic=comicId;
+    selectedEpisode=episodeId;
+    $("payment").classList.remove("hidden");
+    $("episodesSection").classList.add("hidden");
+    return;
+   }
+  }
+
+  currentPages=data.pages||[];
+  if(!currentPages.length)
+   return showMessage("This episode has no uploaded pages yet.");
+
+  currentPage=0;
+  $("readerTitle").textContent=data.title;
+  $("reader").classList.remove("hidden");
+  $("episodesSection").classList.add("hidden");
+  $("payment").classList.add("hidden");
+  displayPage();
+
+ }catch(e){showMessage(e.message);}
 };
 
+function displayPage(){
+ $("readerImage").src=currentPages[currentPage];
+ $("pageCounter").textContent=
+ `Page ${currentPage+1} of ${currentPages.length}`;
+}
+
+window.nextPage=()=>{
+ if(currentPage<currentPages.length-1){
+  currentPage++;
+  displayPage();
+ }
+};
+
+window.previousPage=()=>{
+ if(currentPage>0){
+  currentPage--;
+  displayPage();
+ }
+};
+
+/* PAYMENT REQUEST */
+
 window.submitPayment=async()=>{
- if(!auth.currentUser)return alert("Login first");
- if(!selectedComic||!selectedEpisode)return;
+ if(!auth.currentUser) return showMessage("Login first.");
+
+ const transaction=$("transaction").value.trim();
+ if(!transaction) return showMessage("Enter your transaction reference.");
+
+ if(!selectedComic||!selectedEpisode)
+ return showMessage("Select an episode first.");
+
  try{
  await addDoc(collection(db,"paymentRequests"),{
- userId:auth.currentUser.uid,
- comicId:selectedComic,
- episodeId:selectedEpisode,
- amount:500,
- transaction:transaction.value.trim(),
- status:"pending",
- createdAt:serverTimestamp()
+  userId:auth.currentUser.uid,
+  userEmail:auth.currentUser.email,
+  comicId:selectedComic,
+  episodeId:selectedEpisode,
+  amount:500,
+  transaction:transaction,
+  status:"pending",
+  createdAt:serverTimestamp()
  });
- alert("Payment submitted for verification!");
- }catch(e){alert(e.message)}
+
+ $("transaction").value="";
+ showMessage("Payment request submitted. Wait for admin verification.");
+ $("payment").classList.add("hidden");
+ $("episodesSection").classList.remove("hidden");
+
+ }catch(e){showMessage(e.message);}
+};
+
+/* ADMIN: SAVE COMIC */
+
+window.saveComic=async()=>{
+ if(!await isAdmin()) return showMessage("Admin only.");
+
+ const title=$("comicTitle").value.trim();
+ const category=$("comicCategory").value.trim();
+ const description=$("comicDescription").value.trim();
+ const file=$("comicCover").files[0];
+
+ if(!title) return showMessage("Enter comic title.");
+
+ try{
+ let image="";
+
+ if(file) image=await uploadImage(file);
+
+ const id=$("comicId").value;
+ const data={
+  title,category,description,
+  updatedAt:serverTimestamp()
+ };
+
+ if(image) data.image=image;
+
+ if(id){
+  await updateDoc(doc(db,"comics",id),data);
+ }else{
+  if(!image) return showMessage("Upload a cover image.");
+  data.createdAt=serverTimestamp();
+  await addDoc(collection(db,"comics"),data);
+ }
+
+ showMessage("Comic saved successfully!");
+ clearComicForm();
+ await loadComics();
+ await loadAdmin();
+
+ }catch(e){showMessage(e.message);}
+};
+
+window.clearComicForm=()=>{
+ ["comicId","comicTitle","comicCategory","comicDescription","comicCover"]
+ .forEach(id=>$(id).value="");
+};
+
+/* ADMIN: SAVE EPISODE */
+
+window.saveEpisode=async()=>{
+ if(!await isAdmin()) return showMessage("Admin only.");
+
+ const comicId=$("episodeComic").value;
+ const title=$("episodeTitle").value.trim();
+ const isFree=$("episodeType").value==="true";
+ const files=Array.from($("episodePages").files);
+ const id=$("episodeId").value;
+
+ if(!comicId||!title)
+ return showMessage("Choose a comic and enter an episode title.");
+
+ try{
+ let pages=[];
+
+ if(files.length){
+  for(const file of files){
+   const url=await uploadImage(file);
+   pages.push(url);
+  }
+ }else if(id){
+  const old=await getDoc(doc(db,"comics",comicId,"episodes",id));
+  if(old.exists()) pages=old.data().pages||[];
+ }
+
+ if(!pages.length)
+ return showMessage("Upload at least one episode page.");
+
+ const data={
+  title,isFree,pages,
+  updatedAt:serverTimestamp()
+ };
+
+ if(id){
+  await updateDoc(doc(db,"comics",comicId,"episodes",id),data);
+ }else{
+  data.createdAt=serverTimestamp();
+  await addDoc(collection(db,"comics",comicId,"episodes"),data);
+ }
+
+ showMessage("Episode saved!");
+ clearEpisodeForm();
+ await loadAdmin();
+ await openComic(comicId);
+
+ }catch(e){showMessage(e.message);}
+};
+
+window.clearEpisodeForm=()=>{
+ $("episodeId").value="";
+ $("episodeTitle").value="";
+ $("episodePages").value="";
+ $("episodeType").value="true";
+};
+
+/* ADMIN MANAGEMENT */
+
+window.loadAdmin=async()=>{
+ if(!await isAdmin()) return;
+
+ const comics=await getDocs(collection(db,"comics"));
+ $("episodeComic").innerHTML="";
+ $("adminContent").innerHTML="";
+
+ comics.forEach(d=>{
+  const c=d.data();
+  $("episodeComic").innerHTML+=
+   `<option value="${d.id}">${esc(c.title)}</option>`;
+
+  $("adminContent").innerHTML+=`
+   <div class="episode">
+    <h3>${esc(c.title)}</h3>
+    <button onclick="editComic('${d.id}')">Edit</button>
+    <button class="danger" onclick="deleteComic('${d.id}')">Delete</button>
+    <button onclick="manageEpisodes('${d.id}')">Manage Episodes</button>
+    <div id="manage_${d.id}"></div>
+   </div>`;
+ });
+};
+
+window.editComic=async id=>{
+ const d=await getDoc(doc(db,"comics",id));
+ if(!d.exists()) return;
+ const c=d.data();
+
+ $("comicId").value=id;
+ $("comicTitle").value=c.title||"";
+ $("comicCategory").value=c.category||"";
+ $("comicDescription").value=c.description||"";
+ window.scrollTo(0,0);
+};
+
+window.deleteComic=async id=>{
+ if(!await isAdmin()) return;
+ if(!confirm("Delete this comic and all its episodes?")) return;
+
+ try{
+ const episodes=await getDocs(collection(db,"comics",id,"episodes"));
+ for(const e of episodes.docs) await deleteDoc(e.ref);
+
+ await deleteDoc(doc(db,"comics",id));
+ showMessage("Comic deleted.");
+ await loadAdmin();
+ await loadComics();
+ }catch(e){showMessage(e.message);}
+};
+
+window.manageEpisodes=async id=>{
+ const result=await getDocs(collection(db,"comics",id,"episodes"));
+ const target=$("manage_"+id);
+ target.innerHTML="";
+
+ result.forEach(d=>{
+  const e=d.data();
+  target.innerHTML+=`
+   <div class="status">
+    ${esc(e.title)} — ${e.isFree?"FREE":"PREMIUM"}
+    <br>
+    <button onclick="editEpisode('${id}','${d.id}')">Edit</button>
+    <button class="danger" onclick="deleteEpisode('${id}','${d.id}')">Delete</button>
+   </div>`;
+ });
+};
+
+window.editEpisode=async(comicId,episodeId)=>{
+ const d=await getDoc(doc(db,"comics",comicId,"episodes",episodeId));
+ if(!d.exists()) return;
+ const e=d.data();
+
+ $("episodeComic").value=comicId;
+ $("episodeId").value=episodeId;
+ $("episodeTitle").value=e.title||"";
+ $("episodeType").value=String(!!e.isFree);
+ $("episodePages").value="";
+ window.scrollTo(0,0);
+};
+
+window.deleteEpisode=async(comicId,episodeId)=>{
+ if(!await isAdmin()) return;
+ if(!confirm("Delete this episode?")) return;
+
+ try{
+ await deleteDoc(doc(db,"comics",comicId,"episodes",episodeId));
+ showMessage("Episode deleted.");
+ await loadAdmin();
+ }catch(e){showMessage(e.message);}
+};
+
+/* ADMIN: APPROVE PAYMENT */
+
+window.loadPayments=async()=>{
+ if(!await isAdmin()) return;
+
+ const result=await getDocs(query(
+  collection(db,"paymentRequests"),
+  where("status","==","pending")
+ ));
+
+ $("paymentRequests").innerHTML="";
+
+ for(const d of result.docs){
+  const p=d.data();
+  $("paymentRequests").innerHTML+=`
+   <div class="episode">
+    <p>Email: ${esc(p.userEmail)}</p>
+    <p>Transaction: ${esc(p.transaction)}</p>
+    <p>Amount: ${esc(p.amount)} TZS</p>
+    <p>Status: ${esc(p.status)}</p>
+    <button onclick="approvePayment('${d.id}')">Approve</button>
+    <button class="danger" onclick="rejectPayment('${d.id}')">Reject</button>
+   </div>`;
+ }
+
+ if(!$("paymentRequests").innerHTML)
+ $("paymentRequests").innerHTML="<p>No pending payments.</p>";
+};
+
+window.approvePayment=async id=>{
+ if(!await isAdmin()) return;
+ if(!confirm("Have you verified this M-Pesa payment?")) return;
+
+ try{
+ const payment=await getDoc(doc(db,"paymentRequests",id));
+ if(!payment.exists()) return;
+
+ const p=payment.data();
+
+ await setDoc(doc(
+  db,"users",p.userId,"purchases",p.comicId+"_"+p.episodeId
+ ),{
+  comicId:p.comicId,
+  episodeId:p.episodeId,
+  status:"approved",
+  approvedAt:serverTimestamp()
+ });
+
+ await updateDoc(doc(db,"paymentRequests",id),{
+  status:"approved",
+  approvedAt:serverTimestamp()
+ });
+
+ showMessage("Payment approved!");
+ await loadPayments();
+
+ }catch(e){showMessage(e.message);}
+};
+
+window.rejectPayment=async id=>{
+ if(!await isAdmin()) return;
+ if(!confirm("Reject this payment request?")) return;
+
+ try{
+ await updateDoc(doc(db,"paymentRequests",id),{
+  status:"rejected",
+  reviewedAt:serverTimestamp()
+ });
+ await loadPayments();
+ showMessage("Payment rejected.");
+ }catch(e){showMessage(e.message);}
+};
+
+/* USER LIBRARY */
+
+window.showMyLibrary=async()=>{
+ if(!auth.currentUser) return showMessage("Login first.");
+
+ $("library").classList.remove("hidden");
+ $("episodesSection").classList.add("hidden");
+ $("reader").classList.add("hidden");
+
+ const result=await getDocs(collection(
+  db,"users",auth.currentUser.uid,"purchases"
+ ));
+
+ $("libraryContent").innerHTML="";
+
+ for(const d of result.docs){
+  const p=d.data();
+  if(p.status!=="approved") continue;
+
+  const comic=await getDoc(doc(db,"comics",p.comicId));
+  const episode=await getDoc(doc(
+   db,"comics",p.comicId,"episodes",p.episodeId
+  ));
+
+  if(comic.exists()&&episode.exists()){
+   $("libraryContent").innerHTML+=`
+    <div class="episode">
+     <h3>${esc(comic.data().title)}</h3>
+     <p>${esc(episode.data().title)}</p>
+     <button onclick="openComic('${p.comicId}')">Open Comic</button>
+     <button onclick="readEpisode('${p.comicId}','${p.episodeId}')">Read Episode</button>
+    </div>`;
+  }
+ }
+
+ if(!$("libraryContent").innerHTML)
+ $("libraryContent").innerHTML="<p>You have no purchased episodes yet.</p>";
 };
 
 loadComics();
+
 </script>
-</body>
-</html>
-
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SiramGo Comics</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#191329;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:bold;color:#c69aff}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{padding:65px 7%;background:linear-gradient(90deg,#170e29,#39205e);min-height:310px}
-.hero small{color:#d1a9ff;letter-spacing:3px}
-.hero h1{font-size:42px;margin:15px 0}
-.hero p{max-width:500px;color:#ded4ec;line-height:1.7}
-button{background:#a65cff;border:0;color:white;padding:12px 22px;border-radius:7px;font-weight:bold;cursor:pointer}
-button:hover{background:#8435df}
-section{padding:30px 6%}
-.section-title{font-size:24px;margin-bottom:20px}
-.search{width:100%;max-width:450px;padding:14px;border-radius:8px;border:1px solid #59466d;background:#211a30;color:white;margin-bottom:20px}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
-.categories button{background:#29213b}
-.categories button.active{background:#a65cff}
-.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
-.comic{background:#211a30;border-radius:12px;overflow:hidden}
-.cover{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:23px;font-weight:bold;background:linear-gradient(145deg,#342052,#8d4fbb)}
-.cover.two{background:linear-gradient(145deg,#102c42,#287c91)}
-.cover.three{background:linear-gradient(145deg,#451d30,#b94e65)}
-.cover.four{background:linear-gradient(145deg,#20204d,#6969b7)}
-.comic-info{padding:13px}
-.comic-info h3{font-size:16px;margin:3px 0 8px}
-.comic-info p{font-size:12px;color:#bdb1ce}
-.comic-info button{width:100%;padding:10px}
-.tag{font-size:11px;color:#c69aff}
-.about{background:#1c152b;line-height:1.8;color:#d8cce8}
-footer{text-align:center;padding:25px;color:#a99ab9;font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:#080610ee;z-index:10;padding:25px;overflow:auto}
-.modal-content{max-width:550px;margin:50px auto;background:#211a30;padding:25px;border-radius:12px}
-.close{float:right;background:#44344f}
-</style>
-</head>
-<body>
-
-<header>
-<div class="logo">✦ SiramGo</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#comics">Comics</a>
-<a href="#about">About</a>
-</nav>
-</header>
-
-<div class="hero" id="home">
-<small>WELCOME TO SIRAMGO</small>
-<h1>Stories Beyond Imagination.</h1>
-<p>Discover amazing manga, romance, fantasy, mystery and adventure. Enter a world where every page tells a story.</p>
-<a href="#comics"><button>Explore Comics →</button></a>
-</div>
-
-<section id="comics">
-<h2 class="section-title">Discover Comics ✨</h2>
-<input class="search" id="search" placeholder="Search your favourite comic..." oninput="filterComics()">
-
-<div class="categories">
-<button class="active" onclick="category('All',this)">All</button>
-<button onclick="category('Fantasy',this)">Fantasy</button>
-<button onclick="category('Romance',this)">Romance</button>
-<button onclick="category('Mystery',this)">Mystery</button>
-<button onclick="category('Drama',this)">Drama</button>
-</div>
-
-<div class="comics" id="comicList">
-<div class="comic" data-category="Fantasy">
-<div class="cover">THE<br>13TH<br>SHADOW</div>
-<div class="comic-info">
-<span class="tag">FANTASY • MYSTERY</span>
-<h3>THE 13TH SHADOW</h3>
-<p>Episode 1 • Original series</p>
-<button onclick="readComic('THE 13TH SHADOW','A mysterious shadow appears, changing everything. Welcome to Episode 1. More adventures are coming!')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Romance">
-<div class="cover two">FOREVER<br>OURS</div>
-<div class="comic-info">
-<span class="tag">ROMANCE • DRAMA</span>
-<h3>FOREVER OURS</h3>
-<p>Episode 1 • Love story</p>
-<button onclick="readComic('FOREVER OURS','A beautiful story of friendship, love, heartbreak and hope. The journey begins here.')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Drama">
-<div class="cover three">CAMPUS<br>DREAMS</div>
-<div class="comic-info">
-<span class="tag">DRAMA • CAMPUS</span>
-<h3>CAMPUS DREAMS</h3>
-<p>Episode 1 • Student life</p>
-<button onclick="readComic('CAMPUS DREAMS','New friends, difficult choices and unexpected adventures. University life is never simple.')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Mystery">
-<div class="cover four">THE<br>HIDDEN<br>SECRET</div>
-<div class="comic-info">
-<span class="tag">MYSTERY • THRILLER</span>
-<h3>THE HIDDEN SECRET</h3>
-<p>Coming soon</p>
-<button onclick="readComic('THE HIDDEN SECRET','This comic is coming soon. Stay tuned for its first episode!')">Discover</button>
-</div></div>
-</div>
-</section>
-
-<section class="about" id="about">
-<h2>About SiramGo</h2>
-<p>SiramGo is a home for original comic stories and creative imagination. Discover new characters, exciting adventures and unforgettable stories. Read, explore and enjoy!</p>
-</section>
-
-<footer>
-© 2026 SiramGo Comics. All rights reserved.
-<br>Every story begins with imagination. ✨
-</footer>
-
-<div class="modal" id="reader">
-<div class="modal-content">
-<button class="close" onclick="closeReader()">Close ✕</button>
-<h2 id="readerTitle"></h2>
-<p id="readerText"></p>
-<p style="color:#c69aff">Enjoy reading on SiramGo!</p>
-</div>
-</div>
-
-<script>
-function readComic(title,description){
-document.getElementById('readerTitle').textContent=title;
-document.getElementById('readerText').textContent=description;
-document.getElementById('reader').style.display='block';
-}
-function closeReader(){
-document.getElementById('reader').style.display='none';
-}
-let selectedCategory='All';
-function category(name,button){
-selectedCategory=name;
-document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-filterComics();
-}
-function filterComics(){
-let search=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.comic').forEach(comic=>{
-let matchesCategory=selectedCategory==='All'||comic.dataset.category===selectedCategory;
-let matchesSearch=comic.innerText.toLowerCase().includes(search);
-comic.style.display=matchesCategory&&matchesSearch?'block':'none';
-});
-}
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SiramGo Comics</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#100d1b;color:white}
-header{padding:20px;background:#1c1630;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold;color:#ff64c8}
-nav a{color:white;text-decoration:none;margin-left:12px}
-.hero{padding:55px 22px;text-align:center;background:linear-gradient(135deg,#34165b,#9c236e)}
-.hero h1{font-size:40px;margin-bottom:10px}
-.hero p{font-size:17px}
-.btn{background:#ff64c8;color:#170e25;padding:12px 20px;border-radius:25px;text-decoration:none;font-weight:bold;border:none;cursor:pointer}
-section{padding:25px}
-h2{color:#ff64c8}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}
-.card{background:#211a35;border-radius:15px;overflow:hidden}
-.cover{height:220px;display:flex;align-items:center;justify-content:center;font-size:55px;background:linear-gradient(135deg,#51217a,#d43d8e)}
-.card-content{padding:15px}
-.card h3{margin-top:0}
-.card p{color:#d5cce5;font-size:14px}
-footer{text-align:center;padding:25px;background:#1c1630;color:#aaa}
-#reader{display:none;background:#211a35;padding:20px;border-radius:15px;margin:20px}
-</style>
-</head>
-<body>
-
-<header>
-<div class="logo">SiramGo ✨</div>
-<nav><a href="#home">Home</a><a href="#comics">Comics</a></nav>
-</header>
-
-<div class="hero" id="home">
-<h1>Welcome to SiramGo</h1>
-<p>Discover stories. Feel the adventure. Read comics.</p>
-<p>Explore romance, fantasy, mystery and drama.</p>
-<a href="#comics" class="btn">Explore Comics</a>
-</div>
-
-<section id="comics">
-<h2>Featured Comics</h2>
-<div class="grid">
-
-<div class="card">
-<div class="cover">🌙</div>
-<div class="card-content">
-<h3>The 13th Shadow</h3>
-<p>A mysterious shadow hides a secret that could change everything.</p>
-<button class="btn" onclick="read('The 13th Shadow','The night was silent. A strange symbol appeared on the old school gate. Nobody knew that the thirteenth shadow had awakened. What would happen next?')">Read Story</button>
-</div>
-</div>
-
-<div class="card">
-<div class="cover">💗</div>
-<div class="card-content">
-<h3>Forever Ours</h3>
-<p>A story about friendship, love, heartbreak and growing up.</p>
-<button class="btn" onclick="read('Forever Ours','Some friendships become memories, some become family, and some unexpectedly become love. This is the beginning of a beautiful journey.')">Read Story</button>
-</div>
-</div>
-
-<div class="card">
-<div class="cover">🎓</div>
-<div class="card-content">
-<h3>Campus Dreams</h3>
-<p>University life, friendships, secrets and dreams of the future.</p>
-<button class="btn" onclick="read('Campus Dreams','A new university, a new beginning, and unexpected challenges. She came to study, but life had other plans.')">Read Story</button>
-</div>
-</div>
-
-</div>
-</section>
-
-<div id="reader">
-<h2 id="storytitle"></h2>
-<p id="storytext"></p>
-<button class="btn" onclick="document.getElementById('reader').style.display='none'">Close Story</button>
-</div>
-
-<section>
-<h2>About SiramGo</h2>
-<p>SiramGo is a home for creative stories and original comics. Discover new characters, adventures, romance, fantasy and stories from imaginative creators.</p>
-</section>
-
-<footer>
-<p>© 2026 SiramGo Comics</p>
-<p>Every story begins with imagination.</p>
-</footer>
-
-<script>
-function read(title,text){
-document.getElementById('reader').style.display='block';
-document.getElementById('storytitle').innerText=title;
-document.getElementById('storytext').innerText=text;
-document.getElementById('reader').scrollIntoView({behavior:'smooth'});
-}
-</script>
-
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SiramGo Comics</title>
-<style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #11111b;
-  color: white;
-}
-header {
-  background: #7028c7;
-  padding: 22px;
-  text-align: center;
-}
-header h1 { margin: 0; }
-.container {
-  padding: 20px;
-  max-width: 700px;
-  margin: auto;
-}
-.episode {
-  background: #222235;
-  padding: 18px;
-  margin: 15px 0;
-  border-radius: 12px;
-}
-button {
-  background: #a855f7;
-  color: white;
-  border: 0;
-  padding: 12px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.free { color: #4ade80; }
-.premium { color: #facc15; }
-#reader {
-  background: #222235;
-  padding: 20px;
-  border-radius: 12px;
-  display: none;
-}
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #aaa;
-}
-</style>
-</head>
-<body>
-
-<header>
-  <h1>🌟 SiramGo</h1>
-  <p>Read Stories. Feel Every Moment.</p>
-</header>
-
-<div class="container">
-  <h2>📚 Latest Comics</h2>
-  <p>Read your favourite stories on SiramGo.</p>
-
-  <div id="episodes"></div>
-
-  <div id="reader">
-    <h2 id="readerTitle"></h2>
-    <p id="readerText"></p>
-    <button onclick="closeEpisode()">Back to Episodes</button>
-  </div>
-</div>
-
-<footer>
-  © 2026 SiramGo Comics
-</footer>
-
-<script>
-const episodes = [
-  {number:1, title:"The Beginning", free:true},
-  {number:2, title:"A New Friendship", free:true},
-  {number:3, title:"The Secret", free:true},
-  {number:4, title:"The Unexpected Truth", free:false},
-  {number:5, title:"A Dangerous Promise", free:false},
-  {number:6, title:"The Final Secret", free:false}
-];
-
-const container = document.getElementById("episodes");
-
-episodes.forEach(ep => {
-  const card = document.createElement("div");
-  card.className = "episode";
-
-  card.innerHTML = `
-    <h3>Episode ${ep.number}: ${ep.title}</h3>
-    <p class="${ep.free ? 'free' : 'premium'}">
-      ${ep.free ? 'FREE' : '🔒 PREMIUM - 500 TZS'}
-    </p>
-    <button onclick="openEpisode(${ep.number})">
-      ${ep.free ? 'Read Now' : 'Unlock Episode'}
-    </button>
-  `;
-
-  container.appendChild(card);
-});
-
-function openEpisode(number) {
-  const ep = episodes.find(e => e.number === number);
-
-  if (!ep.free) {
-    alert("This is a Premium Episode. M-Pesa payment integration is not yet active.");
-    return;
-  }
-
-  document.getElementById("episodes").style.display = "none";
-  document.getElementById("reader").style.display = "block";
-  document.getElementById("readerTitle").textContent =
-    "Episode " + ep.number + ": " + ep.title;
-  document.getElementById("readerText").textContent =
-    "Your comic story will appear here. Add your episode story and artwork here.";
-}
-
-function closeEpisode() {
-  document.getElementById("reader").style.display = "none";
-  document.getElementById("episodes").style.display = "block";
-}
-</script>
-
 </body>
 </html>
