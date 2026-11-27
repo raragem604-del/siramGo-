@@ -232,7 +232,7 @@ window.showSection = id => {
 function showMessage(message){
  alert(message);
 }
-
+let isAdminUser = false;
 async function isAdmin(){
  if(!auth.currentUser) return false;
  const result = await getDoc(doc(db,"admins",auth.currentUser.uid));
