@@ -1,4 +1,3 @@
-HTML
 
 <!DOCTYPE html>
 <html lang="en">
@@ -7,153 +6,126 @@ HTML
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SiramGo Comics</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#100d1b;color:white;font-family:Arial,sans-serif}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#191329;position:sticky;top:0;z-index:5}
-.logo{font-size:25px;font-weight:bold;color:#c69aff}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{padding:65px 7%;background:linear-gradient(90deg,#170e29,#39205e);min-height:310px}
-.hero small{color:#d1a9ff;letter-spacing:3px}
-.hero h1{font-size:42px;margin:15px 0}
-.hero p{max-width:500px;color:#ded4ec;line-height:1.7}
-button{background:#a65cff;border:0;color:white;padding:12px 22px;border-radius:7px;font-weight:bold;cursor:pointer}
-button:hover{background:#8435df}
-section{padding:30px 6%}
-.section-title{font-size:24px;margin-bottom:20px}
-.search{width:100%;max-width:450px;padding:14px;border-radius:8px;border:1px solid #59466d;background:#211a30;color:white;margin-bottom:20px}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
-.categories button{background:#29213b}
-.categories button.active{background:#a65cff}
-.comics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px}
-.comic{background:#211a30;border-radius:12px;overflow:hidden}
-.cover{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:23px;font-weight:bold;background:linear-gradient(145deg,#342052,#8d4fbb)}
-.cover.two{background:linear-gradient(145deg,#102c42,#287c91)}
-.cover.three{background:linear-gradient(145deg,#451d30,#b94e65)}
-.cover.four{background:linear-gradient(145deg,#20204d,#6969b7)}
-.comic-info{padding:13px}
-.comic-info h3{font-size:16px;margin:3px 0 8px}
-.comic-info p{font-size:12px;color:#bdb1ce}
-.comic-info button{width:100%;padding:10px}
-.tag{font-size:11px;color:#c69aff}
-.about{background:#1c152b;line-height:1.8;color:#d8cce8}
-footer{text-align:center;padding:25px;color:#a99ab9;font-size:13px}
-.modal{display:none;position:fixed;inset:0;background:#080610ee;z-index:10;padding:25px;overflow:auto}
-.modal-content{max-width:550px;margin:50px auto;background:#211a30;padding:25px;border-radius:12px}
-.close{float:right;background:#44344f}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #11111b;
+  color: white;
+}
+header {
+  background: #7028c7;
+  padding: 22px;
+  text-align: center;
+}
+header h1 { margin: 0; }
+.container {
+  padding: 20px;
+  max-width: 700px;
+  margin: auto;
+}
+.episode {
+  background: #222235;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+button {
+  background: #a855f7;
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.free { color: #4ade80; }
+.premium { color: #facc15; }
+#reader {
+  background: #222235;
+  padding: 20px;
+  border-radius: 12px;
+  display: none;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aaa;
+}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">✦ SiramGo</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#comics">Comics</a>
-<a href="#about">About</a>
-</nav>
+  <h1>🌟 SiramGo</h1>
+  <p>Read Stories. Feel Every Moment.</p>
 </header>
 
-<div class="hero" id="home">
-<small>WELCOME TO SIRAMGO</small>
-<h1>Stories Beyond Imagination.</h1>
-<p>Discover amazing manga, romance, fantasy, mystery and adventure. Enter a world where every page tells a story.</p>
-<a href="#comics"><button>Explore Comics →</button></a>
+<div class="container">
+  <h2>📚 Latest Comics</h2>
+  <p>Read your favourite stories on SiramGo.</p>
+
+  <div id="episodes"></div>
+
+  <div id="reader">
+    <h2 id="readerTitle"></h2>
+    <p id="readerText"></p>
+    <button onclick="closeEpisode()">Back to Episodes</button>
+  </div>
 </div>
-
-<section id="comics">
-<h2 class="section-title">Discover Comics ✨</h2>
-<input class="search" id="search" placeholder="Search your favourite comic..." oninput="filterComics()">
-
-<div class="categories">
-<button class="active" onclick="category('All',this)">All</button>
-<button onclick="category('Fantasy',this)">Fantasy</button>
-<button onclick="category('Romance',this)">Romance</button>
-<button onclick="category('Mystery',this)">Mystery</button>
-<button onclick="category('Drama',this)">Drama</button>
-</div>
-
-<div class="comics" id="comicList">
-<div class="comic" data-category="Fantasy">
-<div class="cover">THE<br>13TH<br>SHADOW</div>
-<div class="comic-info">
-<span class="tag">FANTASY • MYSTERY</span>
-<h3>THE 13TH SHADOW</h3>
-<p>Episode 1 • Original series</p>
-<button onclick="readComic('THE 13TH SHADOW','A mysterious shadow appears, changing everything. Welcome to Episode 1. More adventures are coming!')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Romance">
-<div class="cover two">FOREVER<br>OURS</div>
-<div class="comic-info">
-<span class="tag">ROMANCE • DRAMA</span>
-<h3>FOREVER OURS</h3>
-<p>Episode 1 • Love story</p>
-<button onclick="readComic('FOREVER OURS','A beautiful story of friendship, love, heartbreak and hope. The journey begins here.')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Drama">
-<div class="cover three">CAMPUS<br>DREAMS</div>
-<div class="comic-info">
-<span class="tag">DRAMA • CAMPUS</span>
-<h3>CAMPUS DREAMS</h3>
-<p>Episode 1 • Student life</p>
-<button onclick="readComic('CAMPUS DREAMS','New friends, difficult choices and unexpected adventures. University life is never simple.')">Read Now</button>
-</div></div>
-
-<div class="comic" data-category="Mystery">
-<div class="cover four">THE<br>HIDDEN<br>SECRET</div>
-<div class="comic-info">
-<span class="tag">MYSTERY • THRILLER</span>
-<h3>THE HIDDEN SECRET</h3>
-<p>Coming soon</p>
-<button onclick="readComic('THE HIDDEN SECRET','This comic is coming soon. Stay tuned for its first episode!')">Discover</button>
-</div></div>
-</div>
-</section>
-
-<section class="about" id="about">
-<h2>About SiramGo</h2>
-<p>SiramGo is a home for original comic stories and creative imagination. Discover new characters, exciting adventures and unforgettable stories. Read, explore and enjoy!</p>
-</section>
 
 <footer>
-© 2026 SiramGo Comics. All rights reserved.
-<br>Every story begins with imagination. ✨
+  © 2026 SiramGo Comics
 </footer>
 
-<div class="modal" id="reader">
-<div class="modal-content">
-<button class="close" onclick="closeReader()">Close ✕</button>
-<h2 id="readerTitle"></h2>
-<p id="readerText"></p>
-<p style="color:#c69aff">Enjoy reading on SiramGo!</p>
-</div>
-</div>
-
 <script>
-function readComic(title,description){
-document.getElementById('readerTitle').textContent=title;
-document.getElementById('readerText').textContent=description;
-document.getElementById('reader').style.display='block';
-}
-function closeReader(){
-document.getElementById('reader').style.display='none';
-}
-let selectedCategory='All';
-function category(name,button){
-selectedCategory=name;
-document.querySelectorAll('.categories button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-filterComics();
-}
-function filterComics(){
-let search=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.comic').forEach(comic=>{
-let matchesCategory=selectedCategory==='All'||comic.dataset.category===selectedCategory;
-let matchesSearch=comic.innerText.toLowerCase().includes(search);
-comic.style.display=matchesCategory&&matchesSearch?'block':'none';
+const episodes = [
+  {number:1, title:"The Beginning", free:true},
+  {number:2, title:"A New Friendship", free:true},
+  {number:3, title:"The Secret", free:true},
+  {number:4, title:"The Unexpected Truth", free:false},
+  {number:5, title:"A Dangerous Promise", free:false},
+  {number:6, title:"The Final Secret", free:false}
+];
+
+const container = document.getElementById("episodes");
+
+episodes.forEach(ep => {
+  const card = document.createElement("div");
+  card.className = "episode";
+
+  card.innerHTML = `
+    <h3>Episode ${ep.number}: ${ep.title}</h3>
+    <p class="${ep.free ? 'free' : 'premium'}">
+      ${ep.free ? 'FREE' : '🔒 PREMIUM - 500 TZS'}
+    </p>
+    <button onclick="openEpisode(${ep.number})">
+      ${ep.free ? 'Read Now' : 'Unlock Episode'}
+    </button>
+  `;
+
+  container.appendChild(card);
 });
+
+function openEpisode(number) {
+  const ep = episodes.find(e => e.number === number);
+
+  if (!ep.free) {
+    alert("This is a Premium Episode. M-Pesa payment integration is not yet active.");
+    return;
+  }
+
+  document.getElementById("episodes").style.display = "none";
+  document.getElementById("reader").style.display = "block";
+  document.getElementById("readerTitle").textContent =
+    "Episode " + ep.number + ": " + ep.title;
+  document.getElementById("readerText").textContent =
+    "Your comic story will appear here. Add your episode story and artwork here.";
+}
+
+function closeEpisode() {
+  document.getElementById("reader").style.display = "none";
+  document.getElementById("episodes").style.display = "block";
 }
 </script>
+
 </body>
 </html>
