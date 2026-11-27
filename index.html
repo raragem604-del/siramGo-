@@ -214,6 +214,7 @@ async function isAdmin() {
   return adminDoc.exists() && adminDoc.data().role === "admin";
 }
 
+
 async function isAdmin() {
   const user = auth.currentUser;
   if (!user) return false;
@@ -229,10 +230,11 @@ async function isAdmin() {
 
     return role === "admin" || role === "superadmin";
   } catch (error) {
-    console.error("Admin verification failed:", error);
+    console.error("Admin check error:", error);
     return false;
   }
 }
+
 
 
 
