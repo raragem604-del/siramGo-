@@ -214,19 +214,26 @@ async function isAdmin() {
   return adminDoc.exists() && adminDoc.data().role === "admin";
 }
 
-async function checkAdminAccess() {
-  const allowed = await isAdmin();
+async function isAdmin() {
+  const user = auth.currentUser;
+  if (!user) return false;
 
-  const adminPanel = document.getElementById("admin");
+  try {
+    const adminDoc = await getDoc(
+      doc(db, "admins", user.uid)
+    );
 
-  if (adminPanel) {
-    if (allowed) {
-      adminPanel.classList.remove("hidden");
-    } else {
-      adminPanel.classList.add("hidden");
-    }
+    if (!adminDoc.exists()) return false;
+
+    const role = adminDoc.data().role;
+
+    return role === "admin" || role === "superadmin";
+  } catch (error) {
+    console.error("Admin verification failed:", error);
+    return false;
   }
 }
+
 
 
 window.register = async () => {
