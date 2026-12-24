@@ -314,7 +314,7 @@ window.showAuth=mode=>{
  $("authButton").dataset.mode=mode;
  $("authMessage").textContent="";
 };
-
+const mode=$("authButton").dataset.mode;
 onAuthStateChanged(auth,async current=>{
  user=current;
  isAdmin=false;isSuperAdmin=false;
