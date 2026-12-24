@@ -410,8 +410,13 @@ window.readEpisode=async id=>{
    where("uid","==",user.uid),
    where("episodeId","==",id),
    where("status","==","approved")));
-  if(paid.empty){notify("Episode hii ni Premium. Tuma malipo ya 500 TZS kwanza.");subscription();return}
- }
+  if(paid.empty){
+  $("paymentType").value = "episode";
+  selectedEpisode = id;
+  notify("Episode hii ni Premium. Weka M-Pesa transaction reference ili uombe kufunguliwa.");
+  subscription();
+  return;
+}
  $("readerContent").innerHTML=`
  <h2>Episode ${ep.number}: ${esc(ep.title)}</h2>
  ${ep.image?`<img src="${esc(ep.image)}" style="width:100%;border-radius:10px">`:""}
