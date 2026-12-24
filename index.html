@@ -101,7 +101,7 @@ hr{border-color:var(--border)}
     <button class="secondary" onclick="library()">Maktaba</button>
     <button class="secondary" onclick="subscription()">Subscription</button>
     <button class="secondary" onclick="showMyLibrary()">My Library</button>
-    <button onclick="showAuth('login')">Ingia</button>
+    <button onclick="window.showAuth('login')">Ingia</button>
     <button onclick="showAuth('register')">Jisajili</button>
     <button class="danger hidden" id="logoutBtn" onclick="logout()">Toka</button>
     <button class="hidden" id="adminNav" onclick="adminPanel()">Admin</button>
@@ -314,7 +314,7 @@ window.showAuth=mode=>{
  $("authButton").dataset.mode=mode;
  $("authMessage").textContent="";
 };
-const mode=$("authButton").dataset.mode;
+
 onAuthStateChanged(auth,async current=>{
  user=current;
  isAdmin=false;isSuperAdmin=false;
