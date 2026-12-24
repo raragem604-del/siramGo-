@@ -1,15 +1,608 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="sw">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SiramGo Comics — Hadithi Bila Kikomo</title>
-    <meta http-equiv="refresh" content="0; url=https://ais-pre-c4gp2ulvnuctpvxmbsxltq-65185885865.europe-west3.run.app" />
-    <script>
-      window.location.replace("https://ais-pre-c4gp2ulvnuctpvxmbsxltq-65185885865.europe-west3.run.app");
-    </script>
-  </head>
-  <body style="background:#0E0D12;color:#F5F4F0;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;">
-    <a href="https://ais-pre-c4gp2ulvnuctpvxmbsxltq-65185885865.europe-west3.run.app" style="color:#f59e0b;">Fungua SiramGo Comics</a>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiramGo Comics</title>
+<style>
+:root {
+  --bg:#100b19;
+  --card:#1c1428;
+  --purple:#8b45d9;
+  --light:#c69aff;
+  --text:#fff;
+  --muted:#b7a9c7;
+  --border:#38264d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#191025;padding:17px 5%;
+  display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.logo{font-size:25px;font-weight:bold;color:var(--light)}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+button{
+  background:var(--purple);color:white;border:0;
+  padding:11px 15px;border-radius:8px;
+  cursor:pointer;font-weight:bold;
+}
+button:hover{background:#a565ec}
+button.secondary{background:#342344}
+button.danger{background:#a52e50}
+input,textarea,select{
+  width:100%;padding:12px;margin:7px 0 13px;
+  background:#21182d;color:white;
+  border:1px solid var(--border);border-radius:7px;
+}
+textarea{min-height:90px}
+label{color:var(--light);font-size:14px}
+main{padding:25px 5%;max-width:1200px;margin:auto}
+.hero{
+  padding:45px 25px;border-radius:15px;
+  background:linear-gradient(120deg,#35144e,#171020);
+  margin-bottom:30px;
+}
+.hero h1{font-size:36px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.section{margin:30px 0}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:17px;
+}
+.comic{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.comic img{
+  width:100%;height:220px;object-fit:cover;
+  background:#30223d;
+}
+.comic-info{padding:12px}
+.comic h3{margin:5px 0;font-size:17px}
+.panel{
+  background:var(--card);padding:20px;
+  border:1px solid var(--border);border-radius:12px;
+  margin:15px 0;
+}
+.hidden{display:none!important}
+.price{color:var(--light);font-weight:bold}
+.episode{
+  background:#251b32;padding:14px;margin:10px 0;
+  border-radius:8px;display:flex;
+  justify-content:space-between;align-items:center;gap:10px;
+  flex-wrap:wrap;
+}
+footer{
+  text-align:center;padding:30px;
+  color:var(--muted);border-top:1px solid var(--border);
+}
+.notice{padding:12px;background:#30223e;border-radius:8px;margin:10px 0}
+hr{border-color:var(--border)}
+@media(max-width:550px){
+ .hero h1{font-size:27px}
+ header{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✦ SiramGo</div>
+  <nav>
+    <button class="secondary" onclick="home()">Home</button>
+    <button class="secondary" onclick="library()">Maktaba</button>
+    <button class="secondary" onclick="subscription()">Subscription</button>
+    <button class="secondary" onclick="showMyLibrary()">My Library</button>
+    <button onclick="showAuth('login')">Ingia</button>
+    <button onclick="showAuth('register')">Jisajili</button>
+    <button class="danger hidden" id="logoutBtn" onclick="logout()">Toka</button>
+    <button class="hidden" id="adminNav" onclick="adminPanel()">Admin</button>
+  </nav>
+</header>
+
+<main>
+<section id="homePage">
+  <div class="hero">
+    <h1>Hadithi Bila Kikomo ✨</h1>
+    <p>Karibu SiramGo Comics. Soma hadithi zako uzipendazo.</p>
+    <p class="price">SiramGo Pro — 5,000 TZS / mwezi</p>
+    <button onclick="library()">Anza Kusoma</button>
+    <button class="secondary" onclick="subscription()">Jiunge na Pro</button>
+  </div>
+  <div class="section">
+    <h2>Hadithi Mpya</h2>
+    <div class="grid" id="homeComics"></div>
+  </div>
+</section>
+
+<section id="libraryPage" class="hidden">
+  <h2>📚 Maktaba ya SiramGo</h2>
+  <input id="searchComic" placeholder="Tafuta comic..." oninput="renderComics()">
+  <div class="grid" id="comicGrid"></div>
+</section>
+
+<section id="comicPage" class="hidden">
+  <button class="secondary" onclick="library()">← Rudi Maktabani</button>
+  <div id="comicDetails"></div>
+</section>
+
+<section id="readerPage" class="hidden">
+  <button class="secondary" onclick="library()">← Rudi</button>
+  <div id="readerContent" class="panel"></div>
+</section>
+
+<section id="authPage" class="hidden">
+  <div class="panel" style="max-width:450px;margin:auto">
+    <h2 id="authTitle">Ingia</h2>
+    <div id="nameField" class="hidden">
+      <label>Jina lako</label>
+      <input id="fullName" placeholder="Jina kamili">
+    </div>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="Email yako">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password">
+    <button id="authButton" onclick="authenticate()">Ingia</button>
+    <p id="authMessage" class="muted"></p>
+    <button class="secondary" onclick="showAuth('register')">Jisajili</button>
+    <button class="secondary" onclick="showAuth('login')">Ingia</button>
+  </div>
+</section>
+
+<section id="subscriptionPage" class="hidden">
+  <h2>⭐ SiramGo Pro</h2>
+  <div class="panel">
+    <h3>Monthly Subscription</h3>
+    <h2 class="price">5,000 TZS</h2>
+    <p>Access for 30 days.</p>
+    <button onclick="startPayment('monthly')">Chagua Monthly</button>
+  </div>
+  <div class="panel">
+    <h3>Yearly Subscription</h3>
+    <h2 class="price">50,000 TZS</h2>
+    <p>Access for 365 days.</p>
+    <button onclick="startPayment('yearly')">Chagua Yearly</button>
+  </div>
+  <div class="panel">
+    <h3>Malipo ya M-Pesa</h3>
+    <p>Fanya malipo kwa njia ya M-Pesa kwa utaratibu uliothibitishwa na msimamizi.</p>
+    <p>Weka namba ya muamala hapa chini baada ya kulipa.</p>
+    <label>Aina ya malipo</label>
+    <select id="paymentType">
+      <option value="episode">Episode — 500 TZS</option>
+      <option value="monthly">Pro Monthly — 5,000 TZS</option>
+      <option value="yearly">Pro Yearly — 50,000 TZS</option>
+    </select>
+    <label>Transaction Reference</label>
+    <input id="transactionRef" placeholder="Mfano: ABC123XYZ">
+    <button onclick="submitPayment()">Tuma Malipo kwa Uhakiki</button>
+    <p id="paymentMessage"></p>
+  </div>
+</section>
+
+<section id="myLibraryPage" class="hidden">
+  <h2>My Library</h2>
+  <div id="myLibraryContent" class="panel"></div>
+</section>
+
+<section id="adminPage" class="hidden">
+  <h2>⚙️ Admin Dashboard</h2>
+  <div class="panel">
+    <h3>Ongeza Comic</h3>
+    <label>Jina la Comic</label>
+    <input id="newComicTitle" placeholder="Comic title">
+    <label>Description</label>
+    <textarea id="newComicDesc" placeholder="Maelezo ya comic"></textarea>
+    <label>Category</label>
+    <select id="newComicCategory">
+      <option>Romance</option><option>Fantasy</option>
+      <option>Drama</option><option>Mystery</option>
+      <option>Action</option>
+    </select>
+    <label>Cover Image</label>
+    <input id="comicCover" type="file" accept="image/*">
+    <button onclick="addComic()">Publish Comic</button>
+  </div>
+
+  <div class="panel">
+    <h3>Ongeza Episode</h3>
+    <label>Chagua Comic</label>
+    <select id="episodeComic"></select>
+    <label>Episode Number</label>
+    <input id="episodeNumber" type="number" min="1" placeholder="1">
+    <label>Episode Title</label>
+    <input id="episodeTitle" placeholder="Episode title">
+    <label>Episode Content</label>
+    <textarea id="episodeText" placeholder="Andika hadithi hapa..."></textarea>
+    <label>Episode Image (optional)</label>
+    <input id="episodeImage" type="file" accept="image/*">
+    <label>Bei</label>
+    <select id="episodePrice">
+      <option value="0">Free</option>
+      <option value="500">Premium — 500 TZS</option>
+    </select>
+    <button onclick="addEpisode()">Publish Episode</button>
+  </div>
+
+  <div class="panel">
+    <h3>Malipo yanayosubiri</h3>
+    <div id="adminPayments"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Comics Zako</h3>
+    <div id="adminComics"></div>
+  </div>
+
+  <div class="panel" id="superAdminPanel">
+    <h3>Super Admin — Usimamizi wa Admin</h3>
+    <label>Email ya admin mpya</label>
+    <input id="adminEmail" type="email" placeholder="admin@example.com">
+    <button onclick="addAdmin()">Ongeza Admin</button>
+    <div id="adminUsers"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>© 2026 SiramGo Comics. All rights reserved.</p>
+  <p>Hadithi Bila Kikomo ✦</p>
+</footer>
+
+<script type="module">
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+ getFirestore,collection,addDoc,getDocs,doc,getDoc,
+ setDoc,updateDoc,deleteDoc,query,where,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* FIREBASE CONFIGURATION */
+const firebaseConfig = {
+ apiKey: "WEKA_FIREBASE_API_KEY_YAKO",
+ authDomain: "siramgo-886b8.firebaseapp.com",
+ projectId: "siramgo-886b8",
+ storageBucket: "siramgo-886b8.firebasestorage.app",
+ messagingSenderId: "1048394661556",
+ appId: "1:1048394661556:web:f338ed0d01add90ea5a1e1"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const SUPER_ADMIN_EMAIL="raragem604@gmail.com";
+const CLOUDINARY_NAME="tvucuxmt";
+const CLOUDINARY_PRESET="siramgo_upload";
+
+let user=null,isAdmin=false,isSuperAdmin=false;
+let comics=[],episodes=[],payments=[],selectedComic=null,selectedEpisode=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function notify(msg){alert(msg)}
+
+function hidePages(){
+ ["homePage","libraryPage","comicPage","readerPage",
+ "authPage","subscriptionPage","myLibraryPage","adminPage"]
+ .forEach(id=>$(id).classList.add("hidden"));
+}
+function show(id){hidePages();$(id).classList.remove("hidden");}
+window.home=()=>show("homePage");
+window.library=async()=>{show("libraryPage");await loadComics();renderComics()};
+window.subscription=()=>show("subscriptionPage");
+window.showAuth=mode=>{
+ show("authPage");
+ $("authTitle").textContent=mode==="register"?"Jisajili":"Ingia";
+ $("authButton").textContent=mode==="register"?"Jisajili":"Ingia";
+ $("nameField").classList.toggle("hidden",mode!=="register");
+ $("authButton").dataset.mode=mode;
+ $("authMessage").textContent="";
+};
+
+onAuthStateChanged(auth,async current=>{
+ user=current;
+ isAdmin=false;isSuperAdmin=false;
+ $("logoutBtn").classList.toggle("hidden",!user);
+ $("adminNav").classList.add("hidden");
+ if(user){
+  isSuperAdmin=user.email?.toLowerCase()===SUPER_ADMIN_EMAIL;
+  const role=await getDoc(doc(db,"admins",user.uid));
+  isAdmin=isSuperAdmin||(role.exists()&&role.data().active===true);
+  $("adminNav").classList.toggle("hidden",!isAdmin);
+ }
+ await loadComics();
+});
+
+window.authenticate=async()=>{
+ const mode=$("authButton").dataset.mode;
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ try{
+  if(mode==="register"){
+   const credential=await createUserWithEmailAndPassword(auth,email,password);
+   await setDoc(doc(db,"users",credential.user.uid),{
+    name:$("fullName").value.trim(),email,
+    createdAt:serverTimestamp()
+   });
+  }else{
+   await signInWithEmailAndPassword(auth,email,password);
+  }
+  $("authMessage").textContent="Umefanikiwa!";
+  home();
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+window.logout=async()=>{
+ await signOut(auth);home();
+};
+
+async function loadComics(){
+ try{
+  const snap=await getDocs(collection(db,"comics"));
+  comics=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("homeComics").innerHTML=comics.slice(0,6).map(comicCard).join("");
+  $("comicGrid").innerHTML=comics.map(comicCard).join("");
+  $("episodeComic").innerHTML=comics.map(c=>
+   `<option value="${c.id}">${esc(c.title)}</option>`).join("");
+ }catch(e){console.error(e)}
+}
+
+function comicCard(c){
+ return `<div class="comic">
+ <img src="${esc(c.cover||"")}" alt="${esc(c.title)}">
+ <div class="comic-info">
+ <h3>${esc(c.title)}</h3>
+ <p class="muted">${esc(c.category||"Comics")}</p>
+ <button onclick="openComic('${c.id}')">Soma</button>
+ </div></div>`;
+}
+window.renderComics=()=>{
+ const term=$("searchComic").value.toLowerCase();
+ $("comicGrid").innerHTML=comics.filter(c=>
+ c.title?.toLowerCase().includes(term)).map(comicCard).join("");
+};
+
+window.openComic=async id=>{
+ selectedComic=id;
+ const comic=comics.find(c=>c.id===id);
+ const snap=await getDocs(query(collection(db,"episodes"),
+ where("comicId","==",id)));
+ episodes=snap.docs.map(d=>({id:d.id,...d.data()}))
+ .sort((a,b)=>a.number-b.number);
+ $("comicDetails").innerHTML=`
+ <div class="panel">
+ <h2>${esc(comic.title)}</h2>
+ <p>${esc(comic.description)}</p>
+ <p class="muted">${esc(comic.category)}</p>
+ </div>
+ <h3>Vipindi</h3>
+ ${episodes.map(ep=>`
+ <div class="episode">
+ <div><b>Episode ${ep.number}: ${esc(ep.title)}</b>
+ <p class="muted">${Number(ep.price)===0?"FREE":"500 TZS — PREMIUM"}</p></div>
+ <button onclick="readEpisode('${ep.id}')">Fungua</button>
+ </div>`).join("")}`;
+ show("comicPage");
+};
+
+window.readEpisode=async id=>{
+ const ep=episodes.find(e=>e.id===id);selectedEpisode=id;
+ if(!ep)return;
+ if(Number(ep.price)>0){
+  if(!user){notify("Tafadhali ingia kwanza.");showAuth("login");return}
+  const paid=await getDocs(query(collection(db,"payments"),
+   where("uid","==",user.uid),
+   where("episodeId","==",id),
+   where("status","==","approved")));
+  if(paid.empty){notify("Episode hii ni Premium. Tuma malipo ya 500 TZS kwanza.");subscription();return}
+ }
+ $("readerContent").innerHTML=`
+ <h2>Episode ${ep.number}: ${esc(ep.title)}</h2>
+ ${ep.image?`<img src="${esc(ep.image)}" style="width:100%;border-radius:10px">`:""}
+ <p style="white-space:pre-wrap;line-height:1.8">${esc(ep.content)}</p>`;
+ show("readerPage");
+};
+
+async function uploadImage(file){
+ if(!file)return "";
+ const data=new FormData();
+ data.append("file",file);
+ data.append("upload_preset",CLOUDINARY_PRESET);
+ const response=await fetch(
+ `https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`,
+ {method:"POST",body:data});
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error?.message||"Upload failed");
+ return result.secure_url;
+}
+
+function requireAdmin(){
+ if(!isAdmin){notify("Huna ruhusa ya Admin.");return false}
+ return true;
+}
+
+window.adminPanel=async()=>{
+ if(!requireAdmin())return;
+ show("adminPage");
+ await loadComics();
+ await loadPayments();
+ await renderAdminComics();
+ if(isSuperAdmin){
+  $("superAdminPanel").classList.remove("hidden");
+  await loadAdmins();
+ }else{
+  $("superAdminPanel").classList.add("hidden");
+ }
+};
+
+window.addComic=async()=>{
+ if(!requireAdmin())return;
+ try{
+  const title=$("newComicTitle").value.trim();
+  if(!title)throw Error("Weka jina la comic.");
+  const cover=await uploadImage($("comicCover").files[0]);
+  await addDoc(collection(db,"comics"),{
+   title,cover,
+   description:$("newComicDesc").value,
+   category:$("newComicCategory").value,
+   createdBy:user.uid,createdAt:serverTimestamp()
+  });
+  notify("Comic imechapishwa!");
+  $("newComicTitle").value="";
+  $("newComicDesc").value="";
+  $("comicCover").value="";
+  await loadComics();await renderAdminComics();
+ }catch(e){notify(e.message)}
+};
+
+window.addEpisode=async()=>{
+ if(!requireAdmin())return;
+ try{
+  const comicId=$("episodeComic").value;
+  if(!comicId)throw Error("Chagua comic kwanza.");
+  const number=Number($("episodeNumber").value);
+  const title=$("episodeTitle").value.trim();
+  const price=Number($("episodePrice").value);
+  if(!number||!title)throw Error("Jaza episode number na title.");
+  if(number<=3&&price!==0)throw Error("Episode 1–3 lazima ziwe free.");
+  const imageUrl=await uploadImage($("episodeImage").files[0]);
+  await addDoc(collection(db,"episodes"),{
+   comicId,number,title,price,
+   content:$("episodeText").value,
+   image:imageUrl,createdAt:serverTimestamp()
+  });
+  notify("Episode imechapishwa!");
+  $("episodeNumber").value="";
+  $("episodeTitle").value="";
+  $("episodeText").value="";
+  $("episodeImage").value="";
+ }catch(e){notify(e.message)}
+};
+
+window.startPayment=type=>{
+ if(!user){notify("Ingia kwanza.");showAuth("login");return}
+ $("paymentType").value=type;
+ $("subscriptionPage").scrollIntoView();
+};
+
+window.submitPayment=async()=>{
+ if(!user){notify("Ingia kwanza.");showAuth("login");return}
+ const ref=$("transactionRef").value.trim();
+ const type=$("paymentType").value;
+ if(!ref){notify("Weka transaction reference.");return}
+ const amount=type==="episode"?500:type==="monthly"?5000:50000;
+ try{
+  await addDoc(collection(db,"payments"),{
+   uid:user.uid,email:user.email,
+   type,amount,transactionRef:ref,
+  episodeId:type==="episode"?selectedEpisode:null, 
+   status:"pending",createdAt:serverTimestamp()
+  });
+  $("paymentMessage").textContent="Ombi limetumwa. Subiri admin athibitishe malipo.";
+  $("transactionRef").value="";
+ }catch(e){notify(e.message)}
+};
+
+async function loadPayments(){
+ const snap=await getDocs(query(collection(db,"payments"),
+ where("status","==","pending")));
+ payments=snap.docs.map(d=>({id:d.id,...d.data()}));
+ $("adminPayments").innerHTML=payments.map(p=>`
+ <div class="episode">
+ <div><b>${esc(p.email)}</b>
+ <p>${esc(p.type)} — ${p.amount} TZS</p>
+ <p>Reference: ${esc(p.transactionRef)}</p></div>
+ <button onclick="approvePayment('${p.id}')">Approve</button>
+ <button class="danger" onclick="rejectPayment('${p.id}')">Reject</button>
+ </div>`).join("")||"Hakuna malipo yanayosubiri.";
+}
+
+window.approvePayment=async id=>{
+ if(!requireAdmin())return;
+ await updateDoc(doc(db,"payments",id),{
+  status:"approved",approvedBy:user.uid,
+  approvedAt:serverTimestamp()
+ });
+ await loadPayments();notify("Malipo yameidhinishwa.");
+};
+window.rejectPayment=async id=>{
+ if(!requireAdmin())return;
+ await updateDoc(doc(db,"payments",id),{
+  status:"rejected",rejectedBy:user.uid
+ });
+ await loadPayments();
+};
+
+async function renderAdminComics(){
+ $("adminComics").innerHTML=comics.map(c=>`
+ <div class="episode">
+ <b>${esc(c.title)}</b>
+ <button class="danger" onclick="deleteComic('${c.id}')">Delete</button>
+ </div>`).join("");
+}
+window.deleteComic=async id=>{
+ if(!requireAdmin()||!confirm("Una uhakika unataka kufuta comic?"))return;
+ await deleteDoc(doc(db,"comics",id));
+ await loadComics();await renderAdminComics();
+};
+
+window.showMyLibrary=async()=>{
+ if(!user){showAuth("login");return}
+ show("myLibraryPage");
+ const snap=await getDocs(query(collection(db,"payments"),
+ where("uid","==",user.uid),where("status","==","approved")));
+ const records=snap.docs.map(d=>d.data());
+ $("myLibraryContent").innerHTML=records.map(p=>
+ `<p>${esc(p.type)} — ${p.amount} TZS — Approved</p>`).join("")||
+ "Bado huna manunuzi yaliyothibitishwa.";
+};
+
+window.addAdmin=async()=>{
+ if(!isSuperAdmin){notify("Super Admin pekee.");return}
+ const email=$("adminEmail").value.trim().toLowerCase();
+ if(!email){notify("Weka email.");return}
+ try{
+  const snap=await getDocs(query(collection(db,"users"),
+   where("email","==",email)));
+  if(snap.empty)throw Error("Mtumiaji huyu hajajisajili bado.");
+  const target=snap.docs[0];
+  await setDoc(doc(db,"admins",target.id),{
+   email,active:true,createdBy:user.uid,createdAt:serverTimestamp()
+  });
+  $("adminEmail").value="";
+  await loadAdmins();notify("Admin ameongezwa.");
+ }catch(e){notify(e.message)}
+};
+async function loadAdmins(){
+ const snap=await getDocs(collection(db,"admins"));
+ $("adminUsers").innerHTML=snap.docs.map(d=>`
+ <div class="episode"><span>${esc(d.data().email)}</span>
+ <button class="danger" onclick="removeAdmin('${d.id}')">Ondoa</button>
+ </div>`).join("");
+}
+window.removeAdmin=async uid=>{
+ if(!isSuperAdmin)return;
+ if(!confirm("Ondoa ruhusa ya admin?"))return;
+ await deleteDoc(doc(db,"admins",uid));await loadAdmins();
+};
+
+home();
+</script>
+</body>
 </html>
